@@ -53,6 +53,9 @@ void main() {
 
     expect(find.text('Theme'), findsOneWidget);
     expect(find.text('Light'), findsOneWidget);
+    // The Support & safety section sits above Preferences, so scroll first.
+    await tester.ensureVisible(find.text('Theme'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Theme'));
     await tester.pumpAndSettle();
 

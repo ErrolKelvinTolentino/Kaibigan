@@ -16,7 +16,7 @@ Code paths are under `kaibigan_flutter/lib/features/`; tests under `kaibigan_flu
 | Gratitude Garden | Gratitude as flowers in a 10-slot garden, flower suggestions | `gratitude_garden/` | `gratitude_garden_layout`, `flower_suggestion` | `gratitude_entries` |
 | Future Letters | Letters to future self with delivery dates | `future_letters/` | `future_letters_screen` | `future_letters` |
 | Affirmations | Affirmation cards | `affirmations/` | `affirmations_feature` | local |
-| Comfort Corner | Comfort tools + Akbay Safety Net | `comfort_corner/` | — | — |
+| Comfort Corner | "Need support?" entry (Home header, Settings), talk-to-someone card, breathing, grounding; Akbay Safety Net with per-number call buttons and a trusted contact | `comfort_corner/` | `support_safety_net`, `cozy_ui_system` | trusted contact: device only, per identity |
 | Learning hub | Lessons, toolkit, quizzes, Ask Kai, MedlinePlus/PubMed reading | `mental_health_learning/` | `learning_*`, `mental_health_learning` | `learning_progress` |
 | Friend Support | Lessons + practice conversations for helping a friend | `mental_health_learning/friend_support/` | `friend_support_*` | `learning_progress` |
 | Records | Unified feed of all entries with detail view | `unified_entries/` | `unified_entries_detail`, `same_day_sorting` | all |

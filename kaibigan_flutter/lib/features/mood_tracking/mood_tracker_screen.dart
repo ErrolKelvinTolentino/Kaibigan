@@ -13,6 +13,7 @@ import '../insights/wellness_insights_button.dart';
 import 'mood_provider.dart';
 import 'mood_model.dart';
 import 'mood_detail_sheet.dart';
+import '../comfort_corner/support_entry.dart';
 
 class MoodTrackerScreen extends StatefulWidget {
   final VoidCallback? onCompleted;
@@ -860,6 +861,10 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
               ],
             ),
           ).animate().fadeIn(delay: 130.ms),
+        ],
+        if (_selectedScore <= 2) ...[
+          const SizedBox(height: 12),
+          const HeavyMomentSupportCard().animate().fadeIn(delay: 145.ms),
         ],
         const SizedBox(height: 16),
         Container(

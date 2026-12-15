@@ -45,6 +45,7 @@ import '../auth_onboarding/app_tutorial_screen.dart';
 import '../companion/companion_model.dart';
 import 'widgets/home_favorites_carousel.dart';
 import 'widgets/home_streak_greeting_card.dart';
+import '../comfort_corner/support_entry.dart';
 import 'widgets/today_moments_card.dart';
 import '../insights/wellness_analytics.dart';
 
@@ -806,15 +807,26 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       children: [
         Row(
           children: [
+            const KaibiganLogo(size: 34),
+            const SizedBox(width: 7),
             const Expanded(
-              child: Row(
-                children: [
-                  KaibiganLogo(size: 34),
-                  SizedBox(width: 7),
-                  Flexible(child: KaibiganWordmark(fontSize: 20)),
-                ],
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: KaibiganWordmark(fontSize: 20),
+                ),
               ),
             ),
+            const SizedBox(width: 8),
+            Flexible(
+              flex: 2,
+              child: NeedSupportButton(
+                compact: MediaQuery.sizeOf(context).width < 360 ||
+                    MediaQuery.textScalerOf(context).scale(1) >= 1.3,
+              ),
+            ),
+            const SizedBox(width: 8),
             _headerButton(
               key: const ValueKey('home-settings-button'),
               isDark: isDark,
@@ -1129,7 +1141,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         usageCount: _activityCounts['journal'] ?? 0,
       ),
       FavoriteActivityData(
-        id: 'grounding',
+        id: 'comfort_corner',
         title: LanguageHelper.pick(
           language,
           english: 'Comfort Corner',
@@ -1144,16 +1156,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         assetPath: FeatureIconHelper.grounding,
         placeholderIcon: Icons.spa_outlined,
         onTap: () {
-          ActivityUsageStore.incrementActivityUsage('grounding');
+          ActivityUsageStore.incrementActivityUsage('comfort_corner');
           WidgetsBinding.instance.addObserver(this);
           _scheduleDayRefresh();
           _loadActivityStats();
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const GroundingSessionScreen()),
-          );
+          openSupportNow(context);
         },
-        usageCount: _activityCounts['grounding'] ?? 0,
+        usageCount: _activityCounts['comfort_corner'] ?? 0,
       ),
       FavoriteActivityData(
         id: 'letters',

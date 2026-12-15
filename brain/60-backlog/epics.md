@@ -10,7 +10,7 @@ Update the checkbox and the progress line in the same PR that ships a story.
 
 | Epic | Priority | Done |
 | --- | --- | --- |
-| E1 Help is always one tap away | P0 | 0 / 5 |
+| E1 Help is always one tap away | P0 | 5 / 5 ✅ |
 | E2 Light and fast | P0 | 0 / 4 |
 | E3 Safe to ship (keys, lock, errors) | P0 | 0 / 5 |
 | E4 Reminders that actually remind | P1 | 0 / 4 |
@@ -20,7 +20,7 @@ Update the checkbox and the progress line in the same PR that ships a story.
 | E8 Empty states that guide | P2 | 0 / 3 |
 | E9 Find everything | P2 | 0 / 3 |
 | E10 Accessible and bilingual | P2 | 0 / 4 |
-| **Total** | | **0 / 41** |
+| **Total** | | **5 / 41** |
 
 Release-only chores (deploy Edge Functions, keystore, privacy policy) stay on the
 [roadmap](../10-project/roadmap.md).
@@ -30,14 +30,14 @@ Release-only chores (deploy Edge Functions, keystore, privacy policy) stay on th
 ## E1 Help is always one tap away (P0)
 *As someone having a hard moment, I can reach calming tools and real people from anywhere in the app.*
 
-- [ ] **E1-1** As a user, I see a gentle "Need support?" button on Home and in Settings that opens Comfort Corner.
-  - AC: visible without scrolling on Home; bilingual; works offline.
-- [ ] **E1-2** As a user, I can call or text NCMH 1553 and In Touch straight from the Akbay sheet.
-  - AC: `tel:`/`sms:` links; numbers match `AIService` crisis copy; tested.
-- [ ] **E1-3** As a user, the Home favorite called "Comfort Corner" opens Comfort Corner (today it opens Grounding).
+- [x] **E1-1** As a user, I see a gentle "Need support?" button on Home and in Settings that opens Comfort Corner.
+  - AC: visible without scrolling on Home; bilingual; works offline. Shipped as a pill in the Home header and a "Support & safety" section at the top of Settings.
+- [x] **E1-2** As a user, I can call NCMH and In Touch straight from the Akbay sheet, with a button per number.
+  - AC: `tel:` links (Android `DIAL` query added so they work on Android 11+); copies the number when a device can't call; numbers match `AIService` crisis copy (tested). No SMS: neither line advertises text support.
+- [x] **E1-3** As a user, the Home favorite called "Comfort Corner" opens Comfort Corner (today it opens Grounding).
   - AC: label and destination match; Grounding keeps its own card.
-- [ ] **E1-4** As a user who picks "Struggling" in a check-in, I'm offered Comfort Corner and a grounding exercise right after saving.
-- [ ] **E1-5** As a user, I can save my own trusted contact (name + number) in Akbay and call them in one tap. Stored on device only.
+- [x] **E1-4** As a user who picks "Struggling" or "Low" in a check-in, I'm offered Comfort Corner and the hotlines right after saving.
+- [x] **E1-5** As a user, I can save my own trusted contact (name + number) in Akbay and call them in one tap. Stored on device only.
 
 ## E2 Light and fast (P0)
 *As a user on a budget Android phone and prepaid data, the app downloads quickly and scrolls smoothly.*

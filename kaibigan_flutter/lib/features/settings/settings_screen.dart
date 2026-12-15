@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../comfort_corner/support_entry.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/services/supabase_service.dart';
 import '../../core/theme/garden_appearance.dart';
@@ -159,6 +160,49 @@ class SettingsScreen extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
+            // Support comes first so it is never more than a glance away.
+            Text(
+              copy('Support & safety', 'Suporta at kaligtasan'),
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: AppColors.honeyAmber,
+                letterSpacing: 0.5,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.darkCard : Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: isDark
+                      ? AppColors.darkCardBorder
+                      : Colors.black.withValues(alpha: 0.05),
+                ),
+              ),
+              child: KeyedSubtree(
+                key: const ValueKey('settings-need-support'),
+                child: _settingsTile(
+                  context: context,
+                  isDark: isDark,
+                  leading: const Icon(Icons.favorite_rounded,
+                      color: AppColors.roseStrong, size: 22),
+                  iconColor: AppColors.softRose,
+                  title:
+                      copy('Need support now?', 'Kailangan ng suporta ngayon?'),
+                  subtitle: copy(
+                    'Comfort Corner, 24/7 hotlines, and your trusted person',
+                    'Comfort Corner, 24/7 na hotline, at taong pinagkakatiwalaan mo',
+                  ),
+                  onTap: () => openSupportNow(context),
                 ),
               ),
             ),
