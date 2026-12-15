@@ -14,6 +14,7 @@ import 'mood_provider.dart';
 import 'mood_model.dart';
 import 'mood_detail_sheet.dart';
 import '../comfort_corner/support_entry.dart';
+import '../../core/widgets/cozy_asset_image.dart';
 
 class MoodTrackerScreen extends StatefulWidget {
   final VoidCallback? onCompleted;
@@ -377,11 +378,12 @@ class _MoodTrackerScreenState extends State<MoodTrackerScreen> {
                 duration: const Duration(milliseconds: 150),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16),
-                  child: Image.asset(
+                  child: CozyAssetImage(
                     MoodLog.getMoodAssetPath(score),
                     width: imageSize,
                     height: imageSize,
                     fit: BoxFit.contain,
+                    placeholderColor: Colors.transparent,
                     errorBuilder: (context, error, stackTrace) => Text(
                       MoodLog.getMoodEmoji(score),
                       style: TextStyle(fontSize: imageSize * 0.65),

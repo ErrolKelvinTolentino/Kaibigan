@@ -208,16 +208,16 @@ class GratitudeEntry {
 
   static String getFlowerAssetPath(String flowerType) {
     final assetName = switch (flowerType) {
-      'anemone' => 'Anemone.png',
-      'bluebell' => 'Bluebell.png',
-      'chrysanthemum' => 'Chrysanthemum.png',
-      'geranium' => 'Geranium.png',
-      'lavender' => 'Lavender.png',
-      'lily' || 'sampaguita' => 'Lily.png',
-      'purple_aster' || 'orchid' => 'Purple Aster.png',
-      'ranunculus' || 'tulip' => 'Ranunculus.png',
-      'rose' => 'Rose.png',
-      _ => 'Sunflower.png',
+      'anemone' => 'Anemone.webp',
+      'bluebell' => 'Bluebell.webp',
+      'chrysanthemum' => 'Chrysanthemum.webp',
+      'geranium' => 'Geranium.webp',
+      'lavender' => 'Lavender.webp',
+      'lily' || 'sampaguita' => 'Lily.webp',
+      'purple_aster' || 'orchid' => 'Purple Aster.webp',
+      'ranunculus' || 'tulip' => 'Ranunculus.webp',
+      'rose' => 'Rose.webp',
+      _ => 'Sunflower.webp',
     };
     return 'assets/gratitude garden assets/$assetName';
   }

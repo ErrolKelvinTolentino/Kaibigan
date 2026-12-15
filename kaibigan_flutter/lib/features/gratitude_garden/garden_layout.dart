@@ -57,8 +57,8 @@ class GardenLayout {
     GardenAppearance appearance = GardenAppearance.syncWithTime,
   }) =>
       periodFor(time, appearance: appearance) == GardenScenePeriod.day
-          ? 'assets/gratitude garden assets/Garden BG Day.png'
-          : 'assets/gratitude garden assets/Garden BG Night.png';
+          ? 'assets/gratitude garden assets/Garden BG Day.webp'
+          : 'assets/gratitude garden assets/Garden BG Night.webp';
 
   static List<GratitudeEntry> entriesForGarden(
     Iterable<GratitudeEntry> entries,

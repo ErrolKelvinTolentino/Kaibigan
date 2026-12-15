@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/cozy_asset_image.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/language_helper.dart';
@@ -192,13 +193,13 @@ class HomeFavoritesCarousel extends StatelessWidget {
                             child: Stack(
                               fit: StackFit.expand,
                               children: [
-                                Image.asset(
+                                CozyAssetImage(
                                   item.assetPath,
                                   width: double.infinity,
                                   height: 121,
                                   fit: BoxFit.cover,
-                                  filterQuality: FilterQuality.high,
-                                  isAntiAlias: true,
+                                  placeholderColor:
+                                      item.accent.withValues(alpha: 0.12),
                                   errorBuilder: (_, __, ___) => Icon(
                                     item.placeholderIcon ?? Icons.spa_rounded,
                                     size: 40,

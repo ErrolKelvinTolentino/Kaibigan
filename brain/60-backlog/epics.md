@@ -11,7 +11,7 @@ Update the checkbox and the progress line in the same PR that ships a story.
 | Epic | Priority | Done |
 | --- | --- | --- |
 | E1 Help is always one tap away | P0 | 5 / 5 ✅ |
-| E2 Light and fast | P0 | 0 / 4 |
+| E2 Light and fast | P0 | 4 / 4 ✅ |
 | E3 Safe to ship (keys, lock, errors) | P0 | 0 / 5 |
 | E4 Reminders that actually remind | P1 | 0 / 4 |
 | E5 A calmer Home | P1 | 0 / 5 |
@@ -20,7 +20,7 @@ Update the checkbox and the progress line in the same PR that ships a story.
 | E8 Empty states that guide | P2 | 0 / 3 |
 | E9 Find everything | P2 | 0 / 3 |
 | E10 Accessible and bilingual | P2 | 0 / 4 |
-| **Total** | | **5 / 41** |
+| **Total** | | **9 / 41** |
 
 Release-only chores (deploy Edge Functions, keystore, privacy policy) stay on the
 [roadmap](../10-project/roadmap.md).
@@ -42,11 +42,11 @@ Release-only chores (deploy Edge Functions, keystore, privacy policy) stay on th
 ## E2 Light and fast (P0)
 *As a user on a budget Android phone and prepaid data, the app downloads quickly and scrolls smoothly.*
 
-- [ ] **E2-1** As a user, I download a small app: compress assets to WebP at the size they're shown (icons ≤ 512 px).
-  - AC: `assets/` under 25 MB total (from ~270 MB); no visible quality loss at 3x.
-- [ ] **E2-2** As a user, images decode at display size (`cacheWidth`) so lists don't stutter.
-- [ ] **E2-3** As a user, cards show a soft placeholder while art loads instead of a blank box.
-- [ ] **E2-4** As the team, CI fails if any asset is over 500 KB.
+- [x] **E2-1** As a user, I download a small app: compress assets to WebP at the size they're shown.
+  - AC: `assets/` under 25 MB total (from ~270 MB); no visible quality loss at 3x. Shipped: images 279 MB → 2.2 MB, `assets/` ≈ 10 MB (the rest is breathing-sound WAVs), web build 318 MB → 55 MB. Script: `tool/optimize_assets.py`.
+- [x] **E2-2** As a user, images decode at display size (`cacheWidth`) so lists don't stutter. (`CozyAssetImage` on Home favorites, activity cards, mood bees.)
+- [x] **E2-3** As a user, cards show a soft placeholder while art loads instead of a blank box.
+- [x] **E2-4** As the team, a test fails if any bundled image is over 500 KB or `assets/` passes 25 MB (`test/asset_budget_test.dart`).
 
 ## E3 Safe to ship (P0)
 *As a user, my private journal is protected and the app never leaks secrets.*

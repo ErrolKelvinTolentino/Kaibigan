@@ -55,7 +55,7 @@ void main() {
     );
     expect(
       GardenLayout.backgroundAssetFor(DateTime(2026, 8, 25, 23)),
-      contains('Garden BG Night.png'),
+      contains('Garden BG Night.webp'),
     );
     expect(
       GardenLayout.periodFor(
@@ -130,7 +130,7 @@ void main() {
     expect(scales.length, greaterThan(3));
     expect(
       GratitudeEntry.getFlowerAssetPath('sampaguita'),
-      endsWith('Lily.png'),
+      endsWith('Lily.webp'),
     );
   });
 
@@ -203,7 +203,7 @@ void main() {
     expect(find.byType(ResponsiveGardenScene), findsOneWidget);
     expect(
       find.byKey(const ValueKey(
-        'assets/gratitude garden assets/Garden BG Night.png',
+        'assets/gratitude garden assets/Garden BG Night.webp',
       )),
       findsOneWidget,
     );

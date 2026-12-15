@@ -46,6 +46,7 @@ import '../companion/companion_model.dart';
 import 'widgets/home_favorites_carousel.dart';
 import 'widgets/home_streak_greeting_card.dart';
 import '../comfort_corner/support_entry.dart';
+import '../../core/widgets/cozy_asset_image.dart';
 import 'widgets/today_moments_card.dart';
 import '../insights/wellness_analytics.dart';
 
@@ -2806,13 +2807,12 @@ class _ActivityArtwork extends StatelessWidget {
                 size: height * 0.34,
               )
             else
-              Image.asset(
+              CozyAssetImage(
                 item.assetPath!,
                 width: width,
                 height: height,
                 fit: BoxFit.cover,
-                filterQuality: FilterQuality.high,
-                isAntiAlias: true,
+                placeholderColor: item.placeholderColor.withValues(alpha: 0.12),
                 errorBuilder: (_, __, ___) => Icon(
                   item.placeholderIcon,
                   color: item.placeholderColor,

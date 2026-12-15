@@ -65,15 +65,15 @@ extension SleepFeelingExtension on SleepFeeling {
   String get assetPath {
     switch (this) {
       case SleepFeeling.restless:
-        return 'assets/sleep log/Deprived.png';
+        return 'assets/sleep log/Deprived.webp';
       case SleepFeeling.groggy:
-        return 'assets/sleep log/Bad.png';
+        return 'assets/sleep log/Bad.webp';
       case SleepFeeling.moderate:
-        return 'assets/sleep log/Okay.png';
+        return 'assets/sleep log/Okay.webp';
       case SleepFeeling.wellRested:
-        return 'assets/sleep log/Great.png';
+        return 'assets/sleep log/Great.webp';
       case SleepFeeling.energized:
-        return 'assets/sleep log/Energized.png';
+        return 'assets/sleep log/Energized.webp';
     }
   }
 

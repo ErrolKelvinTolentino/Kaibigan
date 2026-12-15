@@ -21,7 +21,7 @@ class CompanionArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final asset = 'assets/mascots/${mascot.id}-${pose.name}.png';
+    final asset = 'assets/mascots/${mascot.id}-${pose.name}.webp';
     final art = Image.asset(
       asset,
       key: ValueKey('companion-art-${mascot.id}-${pose.name}'),

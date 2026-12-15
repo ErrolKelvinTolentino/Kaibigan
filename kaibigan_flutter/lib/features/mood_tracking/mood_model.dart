@@ -137,16 +137,16 @@ class MoodLog {
   static String getMoodAssetPath(int score) {
     switch (score) {
       case 1:
-        return 'assets/mood tracker/Very Sad.png';
+        return 'assets/mood tracker/Very Sad.webp';
       case 2:
-        return 'assets/mood tracker/Sad.png';
+        return 'assets/mood tracker/Sad.webp';
       case 3:
-        return 'assets/mood tracker/OK.png';
+        return 'assets/mood tracker/OK.webp';
       case 4:
-        return 'assets/mood tracker/Good.png';
+        return 'assets/mood tracker/Good.webp';
       case 5:
       default:
-        return 'assets/mood tracker/Very Good.png';
+        return 'assets/mood tracker/Very Good.webp';
     }
   }
 }
@@ -155,16 +155,16 @@ class SleepAssetHelper {
   static String getSleepAssetPath(int quality) {
     switch (quality) {
       case 1:
-        return 'assets/sleep log/Deprived.png';
+        return 'assets/sleep log/Deprived.webp';
       case 2:
-        return 'assets/sleep log/Bad.png';
+        return 'assets/sleep log/Bad.webp';
       case 3:
-        return 'assets/sleep log/Okay.png';
+        return 'assets/sleep log/Okay.webp';
       case 4:
-        return 'assets/sleep log/Great.png';
+        return 'assets/sleep log/Great.webp';
       case 5:
       default:
-        return 'assets/sleep log/Energized.png';
+        return 'assets/sleep log/Energized.webp';
     }
   }
 
@@ -187,30 +187,30 @@ class SleepAssetHelper {
 
 class FeatureIconHelper {
   static const String affirmations =
-      'assets/feature icons/Affirmations.png';
-  static const String breathing = 'assets/feature icons/Breathing.png';
+      'assets/feature icons/Affirmations.webp';
+  static const String breathing = 'assets/feature icons/Breathing.webp';
   static const String dailyReflection =
-      'assets/feature icons/Daily Reflection.png';
-  static const String entries = 'assets/feature icons/Entries.png';
+      'assets/feature icons/Daily Reflection.webp';
+  static const String entries = 'assets/feature icons/Entries.webp';
   static const String gratitudeGarden =
-      'assets/feature icons/Gratitude Garden.png';
+      'assets/feature icons/Gratitude Garden.webp';
   static const String grounding =
-      'assets/feature icons/5-4-3-2-1 Grounding.png';
-  static const String journal = 'assets/feature icons/Journal.png';
-  static const String learn = 'assets/feature icons/Learn.png';
+      'assets/feature icons/5-4-3-2-1 Grounding.webp';
+  static const String journal = 'assets/feature icons/Journal.webp';
+  static const String learn = 'assets/feature icons/Learn.webp';
   static const String midDayRoutine =
-      'assets/feature icons/Mid-day routine.png';
-  static const String moodTracker = 'assets/feature icons/Mood Tracker.png';
+      'assets/feature icons/Mid-day routine.webp';
+  static const String moodTracker = 'assets/feature icons/Mood Tracker.webp';
   static const String morningRoutine =
-      'assets/feature icons/Morning Routine.png';
-  static const String nightRoutine = 'assets/feature icons/Night Routine.png';
-  static const String routines = 'assets/feature icons/Routines.png';
-  static const String sleepLog = 'assets/feature icons/Sleep log.png';
-  static const String todaysFocus = 'assets/feature icons/Today\'s Focus.png';
+      'assets/feature icons/Morning Routine.webp';
+  static const String nightRoutine = 'assets/feature icons/Night Routine.webp';
+  static const String routines = 'assets/feature icons/Routines.webp';
+  static const String sleepLog = 'assets/feature icons/Sleep log.webp';
+  static const String todaysFocus = 'assets/feature icons/Today\'s Focus.webp';
   static const String todaysHighlight =
-      'assets/feature icons/Today\'s Higlight.png';
+      'assets/feature icons/Today\'s Higlight.webp';
   static const String weeklyInsights =
-      'assets/feature icons/Weekly Insights.png';
+      'assets/feature icons/Weekly Insights.webp';
 }
 
 enum EmotionalWeatherType {

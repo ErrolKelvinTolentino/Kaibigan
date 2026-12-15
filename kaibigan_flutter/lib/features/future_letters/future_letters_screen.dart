@@ -14,7 +14,7 @@ const _ink = Color(0xFF2C2C2C);
 const _sage = AppColors.sageGreen;
 const _paper = Color(0xFFFFFAF1);
 const _mist = Color(0xFFF7ECD9);
-const _letterArtwork = 'assets/feature icons/Entries.png';
+const _letterArtwork = 'assets/feature icons/Entries.webp';
 
 class FutureLettersScreen extends StatelessWidget {
   const FutureLettersScreen({super.key});
