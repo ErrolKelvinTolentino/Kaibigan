@@ -14,6 +14,7 @@ GitHub and opens as a vault in Obsidian (open the `brain/` folder).
 | `30-features/` | One line (or note) per feature, with code and test pointers. | [README.md](30-features/README.md) |
 | `40-decisions/` | Decision records: what we chose and why. | [README.md](40-decisions/README.md) |
 | `50-devlog/` | Dated log of work sessions and milestones. | [README.md](50-devlog/README.md) |
+| `60-backlog/` | Epics, user stories and progress; UX audits. | [epics.md](60-backlog/epics.md) |
 | `90-templates/` | Copy these to start a new note. | [decision](90-templates/decision.md), [feature](90-templates/feature.md), [devlog](90-templates/devlog.md) |
 
 Other key docs that already exist elsewhere in the repo are indexed in

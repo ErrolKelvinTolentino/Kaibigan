@@ -1,0 +1,116 @@
+# Epics and stories: Kaibigan 0 → 100
+
+The working backlog. Born from the [December 2026 UX audit](ux-audit-2026-12.md).
+Update the checkbox and the progress line in the same PR that ships a story.
+
+**Status key:** `[ ]` to do · `[~]` in progress · `[x]` done
+**Priority:** P0 = must fix before release · P1 = makes it great · P2 = polish
+
+## Progress
+
+| Epic | Priority | Done |
+| --- | --- | --- |
+| E1 Help is always one tap away | P0 | 0 / 5 |
+| E2 Light and fast | P0 | 0 / 4 |
+| E3 Safe to ship (keys, lock, errors) | P0 | 0 / 5 |
+| E4 Reminders that actually remind | P1 | 0 / 4 |
+| E5 A calmer Home | P1 | 0 / 5 |
+| E6 First run that feels like Kai | P1 | 0 / 5 |
+| E7 Honest check-ins | P1 | 0 / 3 |
+| E8 Empty states that guide | P2 | 0 / 3 |
+| E9 Find everything | P2 | 0 / 3 |
+| E10 Accessible and bilingual | P2 | 0 / 4 |
+| **Total** | | **0 / 41** |
+
+Release-only chores (deploy Edge Functions, keystore, privacy policy) stay on the
+[roadmap](../10-project/roadmap.md).
+
+---
+
+## E1 Help is always one tap away (P0)
+*As someone having a hard moment, I can reach calming tools and real people from anywhere in the app.*
+
+- [ ] **E1-1** As a user, I see a gentle "Need support?" button on Home and in Settings that opens Comfort Corner.
+  - AC: visible without scrolling on Home; bilingual; works offline.
+- [ ] **E1-2** As a user, I can call or text NCMH 1553 and In Touch straight from the Akbay sheet.
+  - AC: `tel:`/`sms:` links; numbers match `AIService` crisis copy; tested.
+- [ ] **E1-3** As a user, the Home favorite called "Comfort Corner" opens Comfort Corner (today it opens Grounding).
+  - AC: label and destination match; Grounding keeps its own card.
+- [ ] **E1-4** As a user who picks "Struggling" in a check-in, I'm offered Comfort Corner and a grounding exercise right after saving.
+- [ ] **E1-5** As a user, I can save my own trusted contact (name + number) in Akbay and call them in one tap. Stored on device only.
+
+## E2 Light and fast (P0)
+*As a user on a budget Android phone and prepaid data, the app downloads quickly and scrolls smoothly.*
+
+- [ ] **E2-1** As a user, I download a small app: compress assets to WebP at the size they're shown (icons ≤ 512 px).
+  - AC: `assets/` under 25 MB total (from ~270 MB); no visible quality loss at 3x.
+- [ ] **E2-2** As a user, images decode at display size (`cacheWidth`) so lists don't stutter.
+- [ ] **E2-3** As a user, cards show a soft placeholder while art loads instead of a blank box.
+- [ ] **E2-4** As the team, CI fails if any asset is over 500 KB.
+
+## E3 Safe to ship (P0)
+*As a user, my private journal is protected and the app never leaks secrets.*
+
+- [ ] **E3-1** As the team, `.env` is no longer a bundled asset; release builds refuse direct AI keys and use only the `kaibigan-ai` Edge Function.
+  - AC: `kReleaseMode` guard in `EnvConfig`; test that release ignores `GEMINI_API_KEY`/`GROQ_API_KEY`.
+- [ ] **E3-2** As a user, I can turn on an app lock (PIN, plus fingerprint/face where available) in Privacy & data.
+  - AC: lock on cold start and after N minutes in background; forgot-PIN path that doesn't delete data silently.
+- [ ] **E3-3** As a user, connection errors are in plain words ("Can't reach Kaibigan right now. You can keep using it on this device.") with no project ids.
+- [ ] **E3-4** As a user, when the server is down the auth screen promotes "Use on this device" as the main button.
+- [ ] **E3-5** As a user, passwords need at least 8 characters, with a friendly strength hint.
+
+## E4 Reminders that actually remind (P1)
+*As a user who set a reminder time, I get a gentle nudge at that time.*
+
+- [ ] **E4-1** As a user, routine reminder times schedule real local notifications (Android + iOS), and changing or disabling them updates the schedule.
+- [ ] **E4-2** As a user, I'm asked for notification permission at the moment I turn a reminder on, with a short why.
+- [ ] **E4-3** As a user, I can set an optional daily check-in reminder and quiet hours in Settings.
+- [ ] **E4-4** As a user, reminder copy is kind and never guilt-trips ("A small pause is here if you want it").
+
+## E5 A calmer Home (P1)
+*As someone opening the app on a low day, I see one clear next step, not nine sections.*
+
+- [ ] **E5-1** As a user, the top of Home has a one-tap mood check-in (the five bees) that saves without leaving Home.
+- [ ] **E5-2** As a user, Home shows at most five sections: greeting + check-in, today's suggestion, routine, favorites, learn.
+  - AC: Favorites and Activities carousels merged; affirmation and highlight folded into "Today".
+- [ ] **E5-3** As a user, the streak is shown as "days you showed up this week", with no fire and no "0 days" for new users.
+- [ ] **E5-4** As a user, the greeting uses my name (or asks for it once) instead of "Friend".
+- [ ] **E5-5** As a user, the adaptive support card explains in one line why it's suggested.
+
+## E6 First run that feels like Kai (P1)
+*As a new user, meeting Kai or Ann is the most delightful part of setup.*
+
+- [ ] **E6-1** As a new user, the companion picker shows the welcoming mascot art for Kai and Ann, large, with a short line in their voice.
+- [ ] **E6-2** As a new user, the welcome demo uses Kai's listening pose instead of a "K" avatar.
+- [ ] **E6-3** As a user, Settings and Profile show my companion's art instead of the word "Kai".
+- [ ] **E6-4** As a new user, the language I pick on the welcome screen carries through auth and setup.
+- [ ] **E6-5** As an offline user, setup asks what to call me.
+
+## E7 Honest check-ins (P1)
+*As a user, the app records how I actually feel, without nudging.*
+
+- [ ] **E7-1** As a user, the mood step starts with nothing selected; Continue is enabled only after I pick.
+- [ ] **E7-2** As a user, the emotions list puts feelings that match my mood first (heavy feelings first after "Struggling"/"Low").
+- [ ] **E7-3** As a user, I can add a one-line note to a check-in.
+
+## E8 Empty states that guide (P2)
+*As a new user, every empty page tells me what to do next.*
+
+- [ ] **E8-1** Records and Journal empty states have a primary button (Write, Check in) and a mascot.
+- [ ] **E8-2** Weekly insights with fewer than 3 logged days shows "Here's what to log to see your week" instead of zero cards.
+- [ ] **E8-3** Gratitude Garden and Future Letters empty states invite the first entry.
+
+## E9 Find everything (P2)
+*As a user, every feature has an obvious home.*
+
+- [ ] **E9-1** Activities grid adds Sleep log, Routines, Comfort Corner and Weekly insights (grouped: Calm now · Reflect · Track · Grow).
+- [ ] **E9-2** Journey has an entry point from Home or Records.
+- [ ] **E9-3** Activities has a short search or filter for "I want to calm down / reflect / track".
+
+## E10 Accessible and bilingual (P2)
+*As a screen-reader user, an older user, or a Filipino-first reader, the app works for me.*
+
+- [ ] **E10-1** Every tappable card and icon has a semantic label (target: all screens in `features/`).
+- [ ] **E10-2** Layouts hold at 1.5x and 2x text scale; add a widget test per main screen.
+- [ ] **E10-3** Text on illustrations meets WCAG AA contrast (journal banner, favorites badges).
+- [ ] **E10-4** Taglish and Filipino copy audit: no English-only strings on auth, companion picker or settings.
