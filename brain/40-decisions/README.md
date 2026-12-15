@@ -12,3 +12,4 @@ them; write a new one that supersedes it.
 | [0004](0004-honest-analytics.md) | Analytics keep missing data unknown and avoid causal claims | Accepted |
 | [0005](0005-lean-schema.md) | Schema follows real persistence paths; unused tables removed | Accepted |
 | [0006](0006-no-practice-transcripts.md) | Practice transcripts and AI responses aren't stored | Accepted |
+| [0007](0007-app-lock-pin-on-device.md) | App lock is a PIN on the device; forgetting it without an account erases local data | Accepted |

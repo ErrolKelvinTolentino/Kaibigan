@@ -146,11 +146,12 @@ class _AuthScreenState extends State<AuthScreen> {
           'Maglagay ng wastong email address.'));
       return;
     }
-    if (password.length < 6) {
+    if (password.length < PasswordStrength.minLength) {
       setState(() => _errorMessage = _copy(
           language,
-          'Password must be at least 6 characters.',
-          'Dapat may hindi bababa sa 6 na character ang password.'));
+          'Password must be at least ${PasswordStrength.minLength} characters.',
+          'Dapat may hindi bababa sa ${PasswordStrength.minLength} na '
+              'character ang password.'));
       return;
     }
     setState(() {
@@ -834,6 +835,61 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
+  Widget _buildPasswordHint(String language, String password, bool isDark) {
+    final strength = PasswordStrength.of(password);
+    final (String text, Color color, IconData icon) = switch (strength) {
+      PasswordStrength.empty => (
+          _copy(language, 'Use ${PasswordStrength.minLength} or more characters.',
+              'Gumamit ng ${PasswordStrength.minLength} o higit pang character.'),
+          isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+          Icons.info_outline_rounded,
+        ),
+      PasswordStrength.tooShort => (
+          _copy(
+            language,
+            '${password.length} of ${PasswordStrength.minLength} characters',
+            '${password.length} sa ${PasswordStrength.minLength} na character',
+          ),
+          isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+          Icons.more_horiz_rounded,
+        ),
+      PasswordStrength.okay => (
+          _copy(language, 'Good. A number or symbol makes it stronger.',
+              'Ayos. Mas matibay kung may numero o simbolo.'),
+          AppColors.sageGreen,
+          Icons.check_circle_outline_rounded,
+        ),
+      PasswordStrength.strong => (
+          _copy(language, 'Strong password.', 'Matibay na password.'),
+          AppColors.sageGreen,
+          Icons.verified_user_outlined,
+        ),
+    };
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        key: const ValueKey('register-password-hint'),
+        padding: const EdgeInsets.only(left: 4),
+        child: Row(
+          children: [
+            Icon(icon, size: 15, color: color),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                text,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: color,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildBackendBanner(String language) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
@@ -858,8 +914,8 @@ class _AuthScreenState extends State<AuthScreen> {
                 child: Text(
                   _copy(
                     language,
-                    'The server is not reachable',
-                    'Hindi maabot ang server',
+                    "Kaibigan can't connect right now",
+                    'Hindi makakonekta ang Kaibigan ngayon',
                   ),
                   style: const TextStyle(
                     fontSize: 14,
@@ -884,7 +940,27 @@ class _AuthScreenState extends State<AuthScreen> {
                   : AppColors.textSecondaryLight,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 12),
+          // The way forward that always works: keep going on this device.
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              key: const ValueKey('auth-backend-continue-offline'),
+              onPressed: _isLoading ? null : _continueOffline,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.honeyGold,
+                foregroundColor: AppColors.onHoney,
+                minimumSize: const Size(48, 46),
+              ),
+              icon: const Icon(Icons.phone_android_rounded, size: 18),
+              label: Text(_copy(
+                language,
+                'Use on this device for now',
+                'Gamitin muna sa device na ito',
+              )),
+            ),
+          ),
+          const SizedBox(height: 2),
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
@@ -1095,8 +1171,8 @@ class _AuthScreenState extends State<AuthScreen> {
             ),
             hint: _copy(
               language,
-              'At least 6 characters',
-              'Hindi bababa sa 6 na character',
+              'At least ${PasswordStrength.minLength} characters',
+              'Hindi bababa sa ${PasswordStrength.minLength} na character',
             ),
             icon: Icons.lock_outline_rounded,
             obscureText: _obscureRegPassword,
@@ -1114,7 +1190,13 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 6),
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _regPasswordController,
+            builder: (context, value, _) =>
+                _buildPasswordHint(language, value.text, isDark),
+          ),
+          const SizedBox(height: 16),
           _buildPrimaryButton(
             _copy(
               language,
@@ -1272,5 +1354,24 @@ class _AuthBackdropPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _AuthBackdropPainter oldDelegate) {
     return oldDelegate.isDark != isDark;
+  }
+}
+
+/// How a new password measures up. Kept simple and kind: length matters
+/// most, and a mix of letters with numbers or symbols earns "strong".
+enum PasswordStrength {
+  empty,
+  tooShort,
+  okay,
+  strong;
+
+  static const int minLength = 8;
+
+  static PasswordStrength of(String password) {
+    if (password.isEmpty) return empty;
+    if (password.length < minLength) return tooShort;
+    final hasLetter = RegExp(r'[A-Za-z]').hasMatch(password);
+    final hasOther = RegExp(r'[^A-Za-z]').hasMatch(password);
+    return hasLetter && hasOther ? strong : okay;
   }
 }

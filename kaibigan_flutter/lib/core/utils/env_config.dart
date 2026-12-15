@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'env_loader_web.dart'
@@ -11,45 +10,11 @@ class EnvConfig {
   static Future<void> init() async {
     _runtimeValues.clear();
 
-    // 1. Try loading via flutter_dotenv (reads .env bundled into assets)
-    try {
-      await dotenv.load(fileName: '.env');
-      for (final entry in dotenv.env.entries) {
-        if (entry.value.trim().isNotEmpty) {
-          _runtimeValues[entry.key] = entry.value.trim();
-        }
-      }
-    } catch (_) {
-      try {
-        await dotenv.load(fileName: 'assets/.env');
-        for (final entry in dotenv.env.entries) {
-          if (entry.value.trim().isNotEmpty) {
-            _runtimeValues[entry.key] = entry.value.trim();
-          }
-        }
-      } catch (_) {}
-    }
+    // .env is deliberately not a bundled asset (it would ship inside every
+    // build). Debug runs get values through `--dart-define` from
+    // tool/run_with_env.dart, or from the files and environment below.
 
-    // 2. Try loading raw .env content from rootBundle
-    try {
-      final assetContent = await rootBundle.loadString('.env');
-      if (assetContent.trim().isNotEmpty) {
-        for (final entry in _parseDotEnv(assetContent).entries) {
-          _runtimeValues[entry.key] = entry.value;
-        }
-      }
-    } catch (_) {
-      try {
-        final assetContent = await rootBundle.loadString('assets/.env');
-        if (assetContent.trim().isNotEmpty) {
-          for (final entry in _parseDotEnv(assetContent).entries) {
-            _runtimeValues[entry.key] = entry.value;
-          }
-        }
-      } catch (_) {}
-    }
-
-    // 3. On desktop / local / tests, search workspace directories for .env (no-op on web)
+    // 1. On desktop / local / tests, search workspace directories for .env (no-op on web)
     try {
       final fsEnv = await platform_env.loadFileSystemEnv(_parseDotEnv);
       for (final entry in fsEnv.entries) {
@@ -57,7 +22,7 @@ class EnvConfig {
       }
     } catch (_) {}
 
-    // 4. On non-web platforms, read from Platform environment (empty on web)
+    // 2. On non-web platforms, read from Platform environment (empty on web)
     try {
       final platformMap = platform_env.getPlatformEnvironment();
       for (final entry in platformMap.entries) {
@@ -147,7 +112,11 @@ class EnvConfig {
         defaultValue: false,
       );
 
+  /// Direct provider keys are read in debug builds only. Release and
+  /// profile builds always go through the `kaibigan-ai` Edge Function, so a
+  /// key that slips into a build is still never used.
   static String get geminiApiKey {
+    if (!kDebugMode) return '';
     final key = _readString('GEMINI_API_KEY');
     if (key.isNotEmpty) return key;
     return _readString('GOOGLE_API_KEY');
@@ -161,7 +130,8 @@ class EnvConfig {
     return 'gemini-3.5-flash-lite';
   }
 
-  static String get groqApiKey => _readString('GROQ_API_KEY');
+  static String get groqApiKey =>
+      kDebugMode ? _readString('GROQ_API_KEY') : '';
 
   static String get groqFallbackModel {
     final explicit = _readString('GROQ_FALLBACK_MODEL');

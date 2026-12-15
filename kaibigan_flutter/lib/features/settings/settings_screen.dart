@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../comfort_corner/support_entry.dart';
+import '../../core/services/app_lock_service.dart';
+import '../app_lock/app_lock_settings_screen.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/services/supabase_service.dart';
 import '../../core/theme/garden_appearance.dart';
@@ -432,6 +434,33 @@ class SettingsScreen extends StatelessWidget {
               ),
               child: Column(
                 children: [
+                  if (context.watch<AppLockService?>() case final lock?) ...[
+                    KeyedSubtree(
+                      key: const ValueKey('settings-app-lock'),
+                      child: _settingsTile(
+                        context: context,
+                        isDark: isDark,
+                        leading: const Icon(Icons.lock_outline_rounded,
+                            color: AppColors.sageGreen, size: 22),
+                        iconColor: AppColors.sageGreen,
+                        title: copy('App lock', 'Lock ng app'),
+                        subtitle: copy(
+                          'Ask for a PIN when Kaibigan opens',
+                          'Humingi ng PIN tuwing bubuksan ang Kaibigan',
+                        ),
+                        value: lock.isEnabled
+                            ? copy('On', 'Naka-on')
+                            : copy('Off', 'Naka-off'),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const AppLockSettingsScreen(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Divider(height: 1, indent: 72),
+                  ],
                   _settingsTile(
                     context: context,
                     isDark: isDark,

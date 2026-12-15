@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/services/ai_memory_service.dart';
@@ -825,6 +826,35 @@ class UserProvider extends ChangeNotifier {
     await prefs.remove('user_email');
     await prefs.remove('auth_mode');
 
+    notifyListeners();
+  }
+
+  /// Wipes everything Kaibigan keeps on this device and returns to the
+  /// welcome screen. Used when someone using the app without an account has
+  /// forgotten their app-lock PIN: there is no password to prove who they
+  /// are, so the only safe reset is one that takes the private data with it.
+  Future<void> eraseThisDevice() async {
+    await _ensureLoaded();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
+    try {
+      await const FlutterSecureStorage().deleteAll();
+    } catch (error) {
+      debugPrint('Secure storage could not be cleared: $error');
+    }
+    await OfflineMode.setEnabled(false);
+    _authMode = AuthMode.pending;
+    _userEmail = null;
+    _sessionUserId = null;
+    _sessionWork = null;
+    _resetToDefaults();
+    UiSoundPlayer.reset();
+    AIMemoryService.reset();
+    WellbeingContextService.reset();
+    AIResponseFeedbackService.reset();
+    await ActivityUsageStore.clearActivityStats();
+    _authError = null;
+    _dataError = null;
     notifyListeners();
   }
 

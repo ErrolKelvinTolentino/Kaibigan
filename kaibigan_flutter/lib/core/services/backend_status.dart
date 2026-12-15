@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../utils/env_config.dart';
@@ -84,10 +85,15 @@ abstract final class BackendStatus {
   }
 
   /// A message that says what is wrong and who can fix it.
+  ///
+  /// People using the app get plain words with no server names.
+  /// [forDevelopers] (on in debug builds) adds the host and the hint that a
+  /// paused Supabase project needs resuming, which only the team can act on.
   static String describe(
     BackendFailureKind kind, {
     required String language,
     String? action,
+    bool forDevelopers = kDebugMode,
   }) {
     String pick(String english, String filipino) =>
         LanguageHelper.pick(language, english: english, filipino: filipino);
@@ -95,7 +101,7 @@ abstract final class BackendStatus {
 
     return switch (kind) {
       BackendFailureKind.none => '',
-      BackendFailureKind.unreachable => pick(
+      BackendFailureKind.unreachable when forDevelopers => pick(
           'Could not reach the Kaibigan server ($host). Your entries are '
               'safe and nothing was lost. This is the server being offline or '
               'paused, not your password — check your internet, and if it is '
@@ -105,11 +111,26 @@ abstract final class BackendStatus {
               'tungkol sa password mo — suriin ang internet, at kung maayos '
               'iyon, kailangang i-resume ang project.',
         ),
-      BackendFailureKind.timedOut => pick(
+      BackendFailureKind.unreachable => pick(
+          "Can't reach Kaibigan right now. Nothing you wrote is lost, and "
+              "it's not your password. Check your internet, or keep using "
+              'Kaibigan on this device and add an account later.',
+          'Hindi maabot ang Kaibigan ngayon. Walang nawala sa mga isinulat mo, '
+              'at hindi ito tungkol sa password mo. Suriin ang internet, o '
+              'gamitin muna ang Kaibigan sa device na ito at gumawa ng account '
+              'mamaya.',
+        ),
+      BackendFailureKind.timedOut when forDevelopers => pick(
           'The Kaibigan server ($host) did not answer in time. Nothing was '
               'lost. Try again in a moment.',
           'Hindi sumagot sa oras ang Kaibigan server ($host). Walang nawala. '
               'Subukan muli maya-maya.',
+        ),
+      BackendFailureKind.timedOut => pick(
+          'Kaibigan is taking too long to answer. Nothing was lost. Try '
+              'again in a moment.',
+          'Matagal sumagot ang Kaibigan. Walang nawala. Subukan muli '
+              'maya-maya.',
         ),
       BackendFailureKind.serverError => pick(
           'The Kaibigan server had a problem and could not $what. Nothing '

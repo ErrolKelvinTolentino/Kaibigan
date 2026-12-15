@@ -12,7 +12,7 @@ Update the checkbox and the progress line in the same PR that ships a story.
 | --- | --- | --- |
 | E1 Help is always one tap away | P0 | 5 / 5 ✅ |
 | E2 Light and fast | P0 | 4 / 4 ✅ |
-| E3 Safe to ship (keys, lock, errors) | P0 | 0 / 5 |
+| E3 Safe to ship (keys, lock, errors) | P0 | 5 / 6 |
 | E4 Reminders that actually remind | P1 | 0 / 4 |
 | E5 A calmer Home | P1 | 0 / 5 |
 | E6 First run that feels like Kai | P1 | 0 / 5 |
@@ -20,7 +20,7 @@ Update the checkbox and the progress line in the same PR that ships a story.
 | E8 Empty states that guide | P2 | 0 / 3 |
 | E9 Find everything | P2 | 0 / 3 |
 | E10 Accessible and bilingual | P2 | 0 / 4 |
-| **Total** | | **9 / 41** |
+| **Total** | | **14 / 42** |
 
 Release-only chores (deploy Edge Functions, keystore, privacy policy) stay on the
 [roadmap](../10-project/roadmap.md).
@@ -51,13 +51,16 @@ Release-only chores (deploy Edge Functions, keystore, privacy policy) stay on th
 ## E3 Safe to ship (P0)
 *As a user, my private journal is protected and the app never leaks secrets.*
 
-- [ ] **E3-1** As the team, `.env` is no longer a bundled asset; release builds refuse direct AI keys and use only the `kaibigan-ai` Edge Function.
-  - AC: `kReleaseMode` guard in `EnvConfig`; test that release ignores `GEMINI_API_KEY`/`GROQ_API_KEY`.
-- [ ] **E3-2** As a user, I can turn on an app lock (PIN, plus fingerprint/face where available) in Privacy & data.
-  - AC: lock on cold start and after N minutes in background; forgot-PIN path that doesn't delete data silently.
-- [ ] **E3-3** As a user, connection errors are in plain words ("Can't reach Kaibigan right now. You can keep using it on this device.") with no project ids.
-- [ ] **E3-4** As a user, when the server is down the auth screen promotes "Use on this device" as the main button.
-- [ ] **E3-5** As a user, passwords need at least 8 characters, with a friendly strength hint.
+- [x] **E3-1** As the team, `.env` is no longer a bundled asset; release builds refuse direct AI keys and use only the `kaibigan-ai` Edge Function.
+  - AC: `EnvConfig` returns no AI keys outside debug; `run_with_env.dart` strips them for `--release`/`--profile`; tests guard both and the pubspec.
+- [x] **E3-2** As a user, I can turn on a PIN app lock in Settings → AI & privacy → App lock.
+  - AC: lock on cold start and after 0/1/5 minutes away; growing pause after 5 wrong tries; forgot-PIN path that never deletes data silently. See [ADR 0007](../40-decisions/0007-app-lock-pin-on-device.md).
+- [x] **E3-3** As a user, connection errors are in plain words ("Can't reach Kaibigan right now. You can keep using it on this device.") with no project ids.
+- [x] **E3-4** As a user, when the server is down the auth screen promotes "Use on this device" as the main button.
+- [x] **E3-5** As a user, passwords need at least 8 characters, with a friendly strength hint.
+  - Note: the Supabase project's own minimum is set in the dashboard (Auth → Providers → Email); raise it to 8 there too.
+- [ ] **E3-6** As a user, I can unlock with fingerprint or face instead of typing my PIN.
+  - AC: `local_auth`; Android `FlutterFragmentActivity` + `USE_BIOMETRIC`; iOS `NSFaceIDUsageDescription`; PIN stays as the fallback. Needs testing on a real phone.
 
 ## E4 Reminders that actually remind (P1)
 *As a user who set a reminder time, I get a gentle nudge at that time.*

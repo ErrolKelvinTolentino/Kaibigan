@@ -65,14 +65,43 @@ void main() {
     String messageFor(BackendFailureKind kind) =>
         BackendStatus.describe(kind, language: 'english');
 
-    test('an unreachable server names itself and clears the user of blame',
-        () {
-      final message = messageFor(BackendFailureKind.unreachable);
+    test('for developers, an unreachable server names itself', () {
+      final message = BackendStatus.describe(
+        BackendFailureKind.unreachable,
+        language: 'english',
+        forDevelopers: true,
+      );
 
       expect(message, contains('paused-project.supabase.co'));
       expect(message, contains('not your password'));
       expect(message, contains('resumed'));
       expect(message, contains('nothing was lost'));
+    });
+
+    test('people using the app never see server names or project jargon', () {
+      for (final language in ['english', 'filipino']) {
+        for (final kind in [
+          BackendFailureKind.unreachable,
+          BackendFailureKind.timedOut,
+        ]) {
+          final message = BackendStatus.describe(
+            kind,
+            language: language,
+            forDevelopers: false,
+          );
+          expect(message, isNot(contains('supabase')));
+          expect(message, isNot(contains('paused-project')));
+          expect(message.toLowerCase(), isNot(contains('resume')));
+        }
+      }
+      expect(
+        BackendStatus.describe(
+          BackendFailureKind.unreachable,
+          language: 'english',
+          forDevelopers: false,
+        ),
+        allOf(contains('not your password'), contains('on this device')),
+      );
     });
 
     test('it no longer blames the connection for every failure', () {
@@ -221,10 +250,23 @@ void main() {
 
       expect(
           find.byKey(const ValueKey('auth-backend-banner')), findsOneWidget);
-      expect(find.text('The server is not reachable'), findsOneWidget);
+      expect(find.text("Kaibigan can't connect right now"), findsOneWidget);
       expect(find.byKey(const ValueKey('auth-backend-retry')), findsOneWidget);
+      expect(find.byKey(const ValueKey('auth-backend-continue-offline')),
+          findsOneWidget);
       expect(find.textContaining('paused-project.supabase.co'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the offline button in the banner starts the offline flow',
+        (tester) async {
+      await pumpAuth(tester, BackendFailureKind.unreachable);
+
+      await tester.tap(
+          find.byKey(const ValueKey('auth-backend-continue-offline')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Use Kaibigan on this device only'), findsOneWidget);
     });
 
     testWidgets('stays out of the way when the server is fine',

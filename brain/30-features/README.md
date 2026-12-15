@@ -23,5 +23,6 @@ Code paths are under `kaibigan_flutter/lib/features/`; tests under `kaibigan_flu
 | Insights | Weekly wellness analytics in plain language | `insights/` | `wellness_analytics`, `plain_language_insights`, `wellbeing_context` | read-only |
 | Weekly reflection | Optional AI weekly reflection on the same summary | `weekly_reflection/` | `weekly_reflection_*` | read-only |
 | Journey | "Your Journey" overview | `wellness_journey/` | — | read-only |
-| Settings | Profile, theme, journal appearance, sounds, AI memory, privacy & data, delete account | `settings/` | `settings_*`, `privacy_data_screen`, `account_settings_isolation` | `profiles`, `user_memories` |
+| App lock | Optional PIN lock on cold start and after time away, wrong-guess pause, forgot-PIN by sign-out or device erase | `app_lock/`, `core/services/app_lock_service.dart` | `app_lock` | device keystore |
+| Settings | Profile, theme, journal appearance, sounds, AI memory, app lock, privacy & data, delete account | `settings/` | `settings_*`, `privacy_data_screen`, `account_settings_isolation` | `profiles`, `user_memories` |
 | Offline mode | No-account mode + import to account later | `core/services/offline_*` | `offline_mode`, `offline_account_import`, `offline_account_link_flow` | device |

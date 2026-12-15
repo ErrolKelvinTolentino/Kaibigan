@@ -143,18 +143,20 @@ void main() {
     }
 
     await tester.enterText(find.byType(TextField).at(1), 'user@example.com');
-    await tester.enterText(find.byType(TextField).at(2), '123');
+    await tester.enterText(find.byType(TextField).at(2), '1234567');
+    await tester.pump();
+    expect(find.text('7 of 8 characters'), findsOneWidget);
     await submit();
     expect(
-        find.text('Password must be at least 6 characters.'), findsOneWidget);
+        find.text('Password must be at least 8 characters.'), findsOneWidget);
     expect(find.text('Invalid email or password.'), findsNothing);
 
     // Changing forms clears registration advice from the login screen.
     await tester.ensureVisible(find.byKey(const ValueKey('switch-to-login')));
     await tester.tap(find.byKey(const ValueKey('switch-to-login')));
     await tester.pumpAndSettle();
-    expect(find.text('Password must be at least 6 characters.'), findsNothing);
-    expect(find.text('At least 6 characters'), findsNothing);
+    expect(find.text('Password must be at least 8 characters.'), findsNothing);
+    expect(find.text('At least 8 characters'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -216,5 +218,13 @@ void main() {
     expect(find.byType(KaibiganLoadingMark), findsOneWidget);
     expect(find.text('Preparing your space…'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  test('password strength needs 8 characters and rewards a mix', () {
+    expect(PasswordStrength.of(''), PasswordStrength.empty);
+    expect(PasswordStrength.of('abc123'), PasswordStrength.tooShort);
+    expect(PasswordStrength.of('abcdefgh'), PasswordStrength.okay);
+    expect(PasswordStrength.of('abcdefg1'), PasswordStrength.strong);
+    expect(PasswordStrength.of('bahay ko!'), PasswordStrength.strong);
   });
 }
