@@ -41,4 +41,5 @@ When you finish meaningful work, update the brain in the same PR:
 - new or changed feature → its line in `brain/30-features/README.md` (or a feature note)
 - a choice with trade-offs → a new ADR in `brain/40-decisions/`
 - what happened and what's next → a dated entry in `brain/50-devlog/`
+- shipped a backlog story → tick it and its progress row in `brain/60-backlog/epics.md`
 - loose ideas or questions → `brain/00-inbox/inbox.md`
