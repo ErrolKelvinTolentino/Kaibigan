@@ -161,9 +161,21 @@ void main() {
     await tester.pumpWidget(testApp(child: const HomeScreen(), userProvider: user));
     await tester.pumpAndSettle();
 
-    // Fresh accounts see My Favorites with beginner starter guidance
+    // Fresh accounts see My Favorites with beginner starter guidance. It
+    // sits below Today and the routine now (E5), so scroll to it.
+    await tester.scrollUntilVisible(
+      find.text('My Favorites'),
+      240,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('home-scroll-view')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
     expect(find.text('My Favorites'), findsOneWidget);
-    expect(find.textContaining('Default starter spaces'), findsOneWidget);
+    expect(find.textContaining('A few places to start'), findsOneWidget);
 
     // Badges guide beginners rather than boasting fake usage counts
     expect(find.text('Start Here'), findsOneWidget);

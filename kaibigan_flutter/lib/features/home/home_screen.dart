@@ -43,10 +43,15 @@ import 'activity_feedback_store.dart';
 import 'activity_usage_store.dart';
 import '../auth_onboarding/app_tutorial_screen.dart';
 import '../companion/companion_model.dart';
+import 'adaptive_support_recommendation.dart';
+import 'home_name_prompt.dart';
+import 'widgets/adaptive_support_card.dart';
 import 'widgets/home_favorites_carousel.dart';
+import 'widgets/home_quick_check_in.dart';
 import 'widgets/home_streak_greeting_card.dart';
+import '../comfort_corner/support_entry.dart';
+import '../../core/widgets/cozy_asset_image.dart';
 import 'widgets/today_moments_card.dart';
-import '../insights/wellness_analytics.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -58,6 +63,8 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Timer? _dayTimer;
   Map<String, int> _activityCounts = {};
+  List<ActivityFeedbackRecord> _feedback = const [];
+  bool _namePromptDismissed = false;
 
   @override
   void initState() {
@@ -65,15 +72,91 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _scheduleDayRefresh();
     _loadActivityStats();
+    HomeNamePrompt.isDismissed().then((dismissed) {
+      if (mounted && dismissed) setState(() => _namePromptDismissed = true);
+    });
   }
 
   Future<void> _loadActivityStats() async {
     final counts = await ActivityUsageStore.loadActivityCounts();
+    final feedback = await ActivityFeedbackStore.load();
     if (mounted) {
       setState(() {
         _activityCounts = counts;
+        _feedback = feedback;
       });
     }
+  }
+
+  Future<void> _openSuggestion(AdaptiveSupportKind kind) async {
+    if (kind == AdaptiveSupportKind.focus) {
+      await _openHighlight(context.read<RoutinesProvider>().todayHighlight);
+      return;
+    }
+    final Widget screen = switch (kind) {
+      AdaptiveSupportKind.grounding => const GroundingSessionScreen(),
+      AdaptiveSupportKind.breathing => const MindfulnessMeditationScreen(),
+      AdaptiveSupportKind.reflection => const JournalListScreen(),
+      AdaptiveSupportKind.gratitude => const GardenScreen(),
+      _ => const MoodTrackerScreen(),
+    };
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+    if (!mounted || kind == AdaptiveSupportKind.checkIn) return;
+    await _askActivityFeedback(
+      activityId: kind.name,
+      activityLabel: kind.name,
+    );
+    await _loadActivityStats();
+  }
+
+  Future<void> _askForName() async {
+    final user = context.read<UserProvider>();
+    final language = user.language;
+    final controller = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(LanguageHelper.pick(language,
+            english: 'What should Kai call you?',
+            filipino: 'Ano ang itatawag sa iyo ni Kai?')),
+        content: TextField(
+          key: const ValueKey('home-name-field'),
+          controller: controller,
+          autofocus: true,
+          maxLength: 40,
+          textCapitalization: TextCapitalization.words,
+          decoration: InputDecoration(
+            hintText: LanguageHelper.pick(language,
+                english: 'A first name or nickname',
+                filipino: 'Pangalan o palayaw'),
+          ),
+          onSubmitted: (value) => Navigator.pop(dialogContext, value),
+        ),
+        actions: [
+          TextButton(
+            key: const ValueKey('home-name-later'),
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(LanguageHelper.pick(language,
+                english: 'Not now', filipino: 'Mamaya na')),
+          ),
+          FilledButton(
+            key: const ValueKey('home-name-save'),
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: Text(LanguageHelper.pick(language,
+                english: 'Save', filipino: 'I-save')),
+          ),
+        ],
+      ),
+    );
+    final trimmed = name?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      // Ask once: closing the dialog hides the prompt for good. The name can
+      // still be changed in Settings.
+      await HomeNamePrompt.dismiss();
+      if (mounted) setState(() => _namePromptDismissed = true);
+      return;
+    }
+    await user.updateDisplayName(trimmed);
   }
 
   void _scheduleDayRefresh() {
@@ -372,7 +455,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         return DateTime(d.year, d.month, d.day);
       }),
     };
-    final streakCount = WellnessStreak.fromDates(activityDates).current;
+    final weekDays = HomeStreakGreetingCard.daysShownUpThisWeek(
+        activityDates, DateTime.now());
+    final suggestion = mood == null
+        ? null
+        : AdaptiveSupportEngine.recommend(
+            logs: mood.logs,
+            now: DateTime.now(),
+            feedback: _feedback,
+          );
 
     final activeSession = routines.activeSession;
     final activeRoutine = activeSession == null
@@ -432,9 +523,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       context,
                       user,
                       isDark,
-                      streakCount,
+                      weekDays,
                       activityDates,
                       garden,
+                      mood,
                     ),
                   ),
                 ),
@@ -463,6 +555,117 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       ),
                     ),
                   ),
+                // At most five sections (E5-2): greeting + check-in, Today,
+                // routine, favorites, learn.
+                SliverPadding(
+                  key: const ValueKey('home-today-block'),
+                  padding: EdgeInsets.fromLTRB(pagePadding, 16, pagePadding, 6),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: _sectionHeading(
+                            title: LanguageHelper.pick(
+                              language,
+                              english: 'Today',
+                              filipino: 'Ngayong araw',
+                            ),
+                            subtitle: LanguageHelper.pick(
+                              language,
+                              english: 'One small thing, if you want it',
+                              filipino: 'Isang maliit na bagay, kung gusto mo',
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        if (suggestion != null &&
+                            suggestion.kind != AdaptiveSupportKind.checkIn) ...[
+                          AdaptiveSupportCard(
+                            recommendation: suggestion,
+                            language: language,
+                            isDark: isDark,
+                            onTap: () => _openSuggestion(suggestion.kind),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        TodayMomentsCard(
+                          key: const ValueKey('home-today-moments'),
+                          language: language,
+                          isDark: isDark,
+                          category: affirmations?.selectedCategory ??
+                              AffirmationCatalog.categories.first,
+                          affirmation: affirmation,
+                          arrivedLetterCount: arrivedLetterCount,
+                          onLettersTap: _openFutureLetters,
+                          onAffirmationsTap: _openAffirmations,
+                        ),
+                        const SizedBox(height: 12),
+                        _buildHighlightCard(
+                          context: context,
+                          isDark: isDark,
+                          highlight: highlight,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  key: const ValueKey('home-routine-block'),
+                  padding: EdgeInsets.fromLTRB(pagePadding, 18, pagePadding, 6),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: _sectionHeading(
+                            title: LanguageHelper.pick(
+                              language,
+                              english: 'Your routine',
+                              filipino: 'Iyong routine',
+                            ),
+                            subtitle: LanguageHelper.pick(
+                              language,
+                              english: 'Your daily anchor',
+                              filipino: 'Araw-araw mong sandigan',
+                            ),
+                            action: IconButton(
+                              key: const ValueKey('home-routine-settings'),
+                              tooltip: LanguageHelper.pick(language,
+                                  english: 'Routine settings',
+                                  filipino: 'Mga setting ng routine'),
+                              onPressed: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (_) =>
+                                          const RoutineManagementScreen())),
+                              icon: const Icon(Icons.tune_rounded),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        _buildRoutineCard(
+                          context: context,
+                          isDark: isDark,
+                          descriptor: descriptor,
+                          routine: routine,
+                          session: isResuming ? activeSession : null,
+                          resuming: isResuming,
+                          completed: routineCompleted,
+                          loading: routines.isLoading,
+                        ),
+                        const SizedBox(height: 12),
+                        _buildWeeklyInsightsCard(
+                          context: context,
+                          isDark: isDark,
+                          language: language,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
                 Builder(
                   key: const ValueKey('home-favorites-block'),
                   builder: (context) {
@@ -473,7 +676,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         SliverPadding(
                           padding: EdgeInsets.fromLTRB(
                             pagePadding + 2,
-                            16,
+                            20,
                             pagePadding + 2,
                             8,
                           ),
@@ -487,14 +690,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               subtitle: LanguageHelper.pick(
                                 language,
                                 english: hasRealUsage
-                                    ? 'Your most used spaces and daily companions'
-                                    : 'Default starter spaces — updates as you explore',
+                                    ? 'Your most used spaces'
+                                    : 'A few places to start',
                                 filipino: hasRealUsage
                                     ? 'Iyong mga pinakaginagamit na espasyo'
-                                    : 'Mga panimulang espasyo — nagbabago habang ginagamit',
+                                    : 'Ilang lugar para magsimula',
                               ),
                               action: TextButton(
-                                key: const ValueKey('see-all-favorites'),
+                                key: const ValueKey('see-all-activities'),
                                 onPressed: () => _openActivitiesMenu(context),
                                 child: Text(
                                   LanguageHelper.pick(
@@ -520,265 +723,43 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   },
                 ),
                 SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    pagePadding + 2,
-                    16,
-                    pagePadding + 2,
-                    8,
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: _sectionHeading(
-                      title: LanguageHelper.pick(
-                        language,
-                        english: 'Today’s highlight',
-                        filipino: 'Mahalagang sandali ngayon',
-                      ),
-                      subtitle: LanguageHelper.pick(
-                        language,
-                        english: 'One moment worth keeping',
-                        filipino: 'Isang sandaling nais mong itabi',
-                      ),
-                    ),
-                  ),
-                ),
-                SliverPadding(
-                  key: const ValueKey('home-highlight-block'),
-                  padding: EdgeInsets.fromLTRB(pagePadding, 4, pagePadding, 8),
-                  sliver: SliverToBoxAdapter(
-                    child: _buildHighlightCard(
-                      context: context,
-                      isDark: isDark,
-                      highlight: highlight,
-                    ),
-                  ),
-                ),
-                if (arrivedLetterCount > 0) ...[
-                  SliverPadding(
-                    padding: EdgeInsets.fromLTRB(
-                      pagePadding + 2,
-                      18,
-                      pagePadding + 2,
-                      8,
-                    ),
-                    sliver: SliverToBoxAdapter(
-                      child: _sectionHeading(
-                        title: LanguageHelper.pick(
-                          language,
-                          english: 'A note from your future self',
-                          filipino: 'Tala mula sa iyong future self',
-                        ),
-                        subtitle: LanguageHelper.pick(
-                          language,
-                          english: 'A message waiting for today',
-                          filipino: 'Mensahe para sa araw na ito',
-                        ),
-                      ),
-                    ),
-                  ),
-                  SliverPadding(
-                    key: const ValueKey('home-future-self-block'),
-                    padding:
-                        EdgeInsets.fromLTRB(pagePadding, 0, pagePadding, 6),
-                    sliver: SliverToBoxAdapter(
-                      child: TodayMomentsCard(
-                        key: const ValueKey('home-future-self-note'),
-                        language: language,
-                        isDark: isDark,
-                        category: affirmations?.selectedCategory ??
-                            AffirmationCatalog.categories.first,
-                        affirmation: affirmation,
-                        arrivedLetterCount: arrivedLetterCount,
-                        onLettersTap: _openFutureLetters,
-                        showAffirmation: false,
-                      ),
-                    ),
-                  ),
-                ],
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    pagePadding + 2,
-                    18,
-                    pagePadding + 2,
-                    8,
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: _sectionHeading(
-                      title: LanguageHelper.pick(
-                        language,
-                        english: 'Today’s affirmation',
-                        filipino: 'Pagpapatibay ngayong araw',
-                      ),
-                      subtitle: LanguageHelper.pick(
-                        language,
-                        english: 'A few words to carry with you',
-                        filipino: 'Mga salitang dadalhin mo ngayon',
-                      ),
-                    ),
-                  ),
-                ),
-                SliverPadding(
-                  key: const ValueKey('home-affirmation-block'),
-                  padding: EdgeInsets.fromLTRB(pagePadding, 0, pagePadding, 6),
-                  sliver: SliverToBoxAdapter(
-                    child: TodayMomentsCard(
-                      language: language,
-                      isDark: isDark,
-                      category: affirmations?.selectedCategory ??
-                          AffirmationCatalog.categories.first,
-                      affirmation: affirmation,
-                      arrivedLetterCount: arrivedLetterCount,
-                      onLettersTap: _openFutureLetters,
-                      showFutureLetter: false,
-                      onAffirmationsTap: _openAffirmations,
-                    ),
-                  ),
-                ),
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    pagePadding + 2,
-                    18,
-                    pagePadding + 2,
-                    8,
-                  ),
+                  key: const ValueKey('home-learn-block'),
+                  padding: EdgeInsets.fromLTRB(pagePadding, 22, pagePadding, 0),
                   sliver: SliverToBoxAdapter(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _sectionHeading(
-                          title: LanguageHelper.pick(
-                            language,
-                            english: 'Your routine',
-                            filipino: 'Iyong routine',
-                          ),
-                          subtitle: LanguageHelper.pick(
-                            language,
-                            english: 'Your daily anchor',
-                            filipino: 'Araw-araw mong sandigan',
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: _sectionHeading(
+                            title: LanguageHelper.pick(
+                              language,
+                              english: 'Learn about mental health',
+                              filipino: 'Matuto tungkol sa mental health',
+                            ),
+                            subtitle: LanguageHelper.pick(
+                              language,
+                              english: 'Clear, trusted guidance at your own pace',
+                              filipino:
+                                  'Malinaw at mapagkakatiwalaang gabay sa sarili mong pace',
+                            ),
+                            action: TextButton(
+                              key: const ValueKey('open-learning-hub'),
+                              onPressed: () => _openLearningHub(context),
+                              child: Text(
+                                LanguageHelper.pick(
+                                  language,
+                                  english: 'Explore',
+                                  filipino: 'Tuklasin',
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                        TextButton.icon(
-                          key: const ValueKey('home-routine-settings'),
-                          onPressed: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) =>
-                                      const RoutineManagementScreen())),
-                          icon: const Icon(Icons.tune_rounded, size: 18),
-                          label: Text(LanguageHelper.pick(language,
-                              english: 'Routine settings',
-                              filipino: 'Mga setting ng routine')),
-                        ),
+                        const SizedBox(height: 10),
+                        _buildLearningPreview(context, isDark),
                       ],
                     ),
-                  ),
-                ),
-                SliverPadding(
-                  key: const ValueKey('home-routine-block'),
-                  padding: EdgeInsets.fromLTRB(pagePadding, 0, pagePadding, 6),
-                  sliver: SliverToBoxAdapter(
-                    child: _buildRoutineCard(
-                      context: context,
-                      isDark: isDark,
-                      descriptor: descriptor,
-                      routine: routine,
-                      session: isResuming ? activeSession : null,
-                      resuming: isResuming,
-                      completed: routineCompleted,
-                      loading: routines.isLoading,
-                    ),
-                  ),
-                ),
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(pagePadding, 14, pagePadding, 6),
-                  sliver: SliverToBoxAdapter(
-                    child: _buildWeeklyInsightsCard(
-                      context: context,
-                      isDark: isDark,
-                      language: language,
-                    ),
-                  ),
-                ),
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    pagePadding + 2,
-                    20,
-                    pagePadding + 2,
-                    10,
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: _sectionHeading(
-                      title: LanguageHelper.pick(
-                        language,
-                        english: 'Activities',
-                        filipino: 'Mga activity',
-                      ),
-                      subtitle: LanguageHelper.pick(
-                        language,
-                        english: 'Choose what feels useful right now',
-                        filipino: 'Piliin ang makakatulong ngayon',
-                      ),
-                      action: TextButton(
-                        key: const ValueKey('see-all-activities'),
-                        onPressed: () => _openActivitiesMenu(context),
-                        child: Text(
-                          LanguageHelper.pick(
-                            language,
-                            english: 'See all',
-                            filipino: 'Tingnan lahat',
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                SliverToBoxAdapter(
-                  key: const ValueKey('home-activities-block'),
-                  child: _buildActivitiesCarousel(context, isDark),
-                ),
-                SliverPadding(
-                  key: const ValueKey('home-learn-block'),
-                  padding: EdgeInsets.fromLTRB(
-                    pagePadding + 2,
-                    22,
-                    pagePadding + 2,
-                    10,
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: _sectionHeading(
-                      title: LanguageHelper.pick(
-                        language,
-                        english: 'Learn about mental health',
-                        filipino: 'Matuto tungkol sa mental health',
-                      ),
-                      subtitle: LanguageHelper.pick(
-                        language,
-                        english: 'Clear, trusted guidance at your own pace',
-                        filipino:
-                            'Malinaw at mapagkakatiwalaang gabay sa sarili mong pace',
-                      ),
-                      action: TextButton(
-                        key: const ValueKey('open-learning-hub'),
-                        onPressed: () => _openLearningHub(context),
-                        child: Text(
-                          LanguageHelper.pick(
-                            language,
-                            english: 'Explore',
-                            filipino: 'Tuklasin',
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    pagePadding,
-                    0,
-                    pagePadding,
-                    0,
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: _buildLearningPreview(context, isDark),
                   ),
                 ),
                 const SliverToBoxAdapter(child: SizedBox(height: 36)),
@@ -790,31 +771,48 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  /// "Friend" is only the placeholder before we know someone's name.
+  static bool _hasRealName(UserProvider user) {
+    final name = user.displayName.trim();
+    return name.isNotEmpty && name != 'Friend';
+  }
+
   Widget _buildHeader(
     BuildContext context,
     UserProvider user,
     bool isDark,
-    int streakCount,
+    int weekDays,
     Set<DateTime> activeDates,
     GratitudeProvider? gratitude,
+    MoodProvider? mood,
   ) {
-    final name =
-        user.displayName.trim().isEmpty ? 'Kaibigan' : user.displayName;
+    final name = _hasRealName(user) ? user.displayName.trim() : '';
     final language = user.language;
 
     return Column(
       children: [
         Row(
           children: [
+            const KaibiganLogo(size: 34),
+            const SizedBox(width: 7),
             const Expanded(
-              child: Row(
-                children: [
-                  KaibiganLogo(size: 34),
-                  SizedBox(width: 7),
-                  Flexible(child: KaibiganWordmark(fontSize: 20)),
-                ],
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: KaibiganWordmark(fontSize: 20),
+                ),
               ),
             ),
+            const SizedBox(width: 8),
+            Flexible(
+              flex: 2,
+              child: NeedSupportButton(
+                compact: MediaQuery.sizeOf(context).width < 360 ||
+                    MediaQuery.textScalerOf(context).scale(1) >= 1.3,
+              ),
+            ),
+            const SizedBox(width: 8),
             _headerButton(
               key: const ValueKey('home-settings-button'),
               isDark: isDark,
@@ -836,11 +834,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           name: name,
           language: language,
           isDark: isDark,
-          streakCount: streakCount,
           activeDates: activeDates,
           onStreakTap: gratitude == null
               ? null
-              : () => _showStreakModal(context, gratitude, streakCount),
+              : () => _showStreakModal(context, gratitude, weekDays),
+          onAskName: _namePromptDismissed ? null : _askForName,
+          footer: HomeQuickCheckIn(
+            mood: mood,
+            language: language,
+            isDark: isDark,
+            onOpenFullCheckIn: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const MoodTrackerScreen()),
+            ),
+          ),
         ),
       ],
     );
@@ -849,7 +856,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void _showStreakModal(
     BuildContext context,
     GratitudeProvider gratitudeProvider,
-    int streakCount,
+    int weekDays,
   ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final language = context.read<UserProvider>().language;
@@ -881,23 +888,34 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Icon(
-                      Icons.local_fire_department_rounded,
-                      color: Color(0xFFFF6B00),
-                      size: 28,
+                      Icons.favorite_rounded,
+                      color: AppColors.honeyAmber,
+                      size: 26,
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      LanguageHelper.pick(
-                        language,
-                        english: '$streakCount Day Streak!',
-                        filipino: '$streakCount Araw na Streak!',
-                      ),
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: isDark
-                            ? AppColors.textPrimaryDark
-                            : const Color(0xFF2C2C2C),
+                    Flexible(
+                      child: Text(
+                        weekDays == 0
+                            ? LanguageHelper.pick(
+                                language,
+                                english: 'A fresh week',
+                                filipino: 'Bagong linggo',
+                              )
+                            : LanguageHelper.pick(
+                                language,
+                                english:
+                                    'You showed up $weekDays ${weekDays == 1 ? 'day' : 'days'} this week',
+                                filipino:
+                                    'Nagpakita ka nang $weekDays araw ngayong linggo',
+                              ),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: isDark
+                              ? AppColors.textPrimaryDark
+                              : const Color(0xFF2C2C2C),
+                        ),
                       ),
                     ),
                   ],
@@ -907,9 +925,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   LanguageHelper.pick(
                     language,
                     english:
-                        'A saved check-in, journal, gratitude note, or completed practice counts once per day. You have all of today to continue. A missed day never erases the care you have taken.',
+                        'A saved check-in, journal, gratitude note, or completed practice counts once per day. There is no streak to break: a missed day never erases the care you have taken.',
                     filipino:
-                        'Bawat araw na may naitalang damdamin, talaarawan, pasasalamat, o natapos na pagsasanay ay binibilang nang isang beses. May buong araw ka pa para magpatuloy. Hindi nabubura ng pagliban ang pag-aalaga mo sa sarili.',
+                        'Bawat araw na may naitalang damdamin, talaarawan, pasasalamat, o natapos na pagsasanay ay binibilang nang isang beses. Walang streak na mapuputol: hindi nabubura ng pagliban ang pag-aalaga mo sa sarili.',
                   ),
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -1129,7 +1147,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         usageCount: _activityCounts['journal'] ?? 0,
       ),
       FavoriteActivityData(
-        id: 'grounding',
+        id: 'comfort_corner',
         title: LanguageHelper.pick(
           language,
           english: 'Comfort Corner',
@@ -1144,16 +1162,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         assetPath: FeatureIconHelper.grounding,
         placeholderIcon: Icons.spa_outlined,
         onTap: () {
-          ActivityUsageStore.incrementActivityUsage('grounding');
+          ActivityUsageStore.incrementActivityUsage('comfort_corner');
           WidgetsBinding.instance.addObserver(this);
           _scheduleDayRefresh();
           _loadActivityStats();
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const GroundingSessionScreen()),
-          );
+          openSupportNow(context);
         },
-        usageCount: _activityCounts['grounding'] ?? 0,
+        usageCount: _activityCounts['comfort_corner'] ?? 0,
       ),
       FavoriteActivityData(
         id: 'letters',
@@ -1309,12 +1324,22 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      LanguageHelper.pick(
-                        language,
-                        english: 'Welcome to Kaibigan, ${user.displayName}!',
-                        filipino: 'Maligayang pagdating, ${user.displayName}!',
-                        taglish: 'Welcome to Kaibigan, ${user.displayName}!',
-                      ),
+                      _hasRealName(user)
+                          ? LanguageHelper.pick(
+                              language,
+                              english:
+                                  'Welcome to Kaibigan, ${user.displayName.trim()}!',
+                              filipino:
+                                  'Maligayang pagdating, ${user.displayName.trim()}!',
+                              taglish:
+                                  'Welcome to Kaibigan, ${user.displayName.trim()}!',
+                            )
+                          : LanguageHelper.pick(
+                              language,
+                              english: 'Welcome to Kaibigan!',
+                              filipino: 'Maligayang pagdating sa Kaibigan!',
+                              taglish: 'Welcome to Kaibigan!',
+                            ),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -2424,140 +2449,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
     );
   }
-
-  Widget _buildActivitiesCarousel(BuildContext context, bool isDark) {
-    final activities = _activities(context);
-    final foreground =
-        isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
-    final secondary =
-        isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-
-    return SizedBox(
-      key: const ValueKey('wellness-activities-carousel'),
-      height: 194,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        itemCount: activities.length,
-        itemBuilder: (context, index) {
-          final item = activities[index];
-          return Semantics(
-            button: true,
-            label: '${item.title}. ${item.subtitle}',
-            child: Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: Material(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(23),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: item.onTap,
-                  child: Ink(
-                    key: ValueKey('wellness-activity-surface-$index'),
-                    width: 148,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: isDark
-                            ? [
-                                Color.alphaBlend(
-                                  item.accent.withValues(alpha: 0.16),
-                                  AppColors.darkCard,
-                                ),
-                                AppColors.darkCard,
-                              ]
-                            : [
-                                Color.alphaBlend(
-                                  item.accent.withValues(alpha: 0.18),
-                                  Colors.white,
-                                ),
-                                Colors.white,
-                              ],
-                      ),
-                      borderRadius: BorderRadius.circular(23),
-                      border: Border.all(
-                        color: item.accent.withValues(alpha: 0.34),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: item.accent.withValues(alpha: 0.10),
-                          blurRadius: 18,
-                          offset: const Offset(0, 7),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _ActivityArtwork(
-                          item: item,
-                          width: double.infinity,
-                          height: 121,
-                        ),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(11, 8, 9, 7),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        item.title,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          color: foreground,
-                                          fontSize: 13.5,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        item.subtitle,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          color: secondary,
-                                          fontSize: 10.5,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Container(
-                                  width: 26,
-                                  height: 26,
-                                  decoration: BoxDecoration(
-                                    color: item.accent.withValues(alpha: 0.16),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    Icons.arrow_forward_rounded,
-                                    size: 14,
-                                    color: item.accent,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
 }
 
 class _FeedbackChoice extends StatelessWidget {
@@ -2797,13 +2688,12 @@ class _ActivityArtwork extends StatelessWidget {
                 size: height * 0.34,
               )
             else
-              Image.asset(
+              CozyAssetImage(
                 item.assetPath!,
                 width: width,
                 height: height,
                 fit: BoxFit.cover,
-                filterQuality: FilterQuality.high,
-                isAntiAlias: true,
+                placeholderColor: item.placeholderColor.withValues(alpha: 0.12),
                 errorBuilder: (_, __, ___) => Icon(
                   item.placeholderIcon,
                   color: item.placeholderColor,

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaibigan_flutter/core/utils/env_config.dart';
 
@@ -120,6 +122,36 @@ not a valid line
     test('supports long-form device selection', () {
       expect(hasDeviceSelection(['--device-id=edge']), isTrue);
       expect(hasDeviceSelection(['--web-port=3000']), isFalse);
+    });
+  });
+
+  group('release safety', () {
+    const values = {
+      'SUPABASE_URL': 'https://example.supabase.co',
+      'GEMINI_API_KEY': 'demo-gemini',
+      'GROQ_API_KEY': 'demo-groq',
+    };
+
+    test('release and profile runs never receive AI provider keys', () {
+      for (final mode in ['--release', '--profile']) {
+        final forwarded = withoutSecretsForRelease(values, [mode]);
+        expect(forwarded.keys, isNot(contains('GEMINI_API_KEY')));
+        expect(forwarded.keys, isNot(contains('GROQ_API_KEY')));
+        expect(forwarded['SUPABASE_URL'], 'https://example.supabase.co');
+      }
+    });
+
+    test('debug runs keep the local demo keys', () {
+      expect(withoutSecretsForRelease(values, ['--web-port=3000']), values);
+    });
+
+    test('.env is not a bundled asset', () {
+      final pubspec = File('pubspec.yaml').readAsLinesSync();
+      expect(
+        pubspec.map((line) => line.trim()),
+        isNot(contains('- .env')),
+        reason: 'Anything listed under assets ships inside every build.',
+      );
     });
   });
 }

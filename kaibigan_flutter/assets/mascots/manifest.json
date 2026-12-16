@@ -1,6 +1,6 @@
 {
   "status": "final",
-  "format": "PNG",
+  "format": "WebP",
   "background": "transparent",
   "companions": [
     {
@@ -8,9 +8,9 @@
       "name": "Kai",
       "design": "Slim, boyish bee with slate-blue bandana and honeycomb detail",
       "assets": {
-        "welcoming": "assets/mascots/kai-welcoming.png",
-        "listening": "assets/mascots/kai-listening.png",
-        "celebrating": "assets/mascots/kai-celebrating.png"
+        "welcoming": "assets/mascots/kai-welcoming.webp",
+        "listening": "assets/mascots/kai-listening.webp",
+        "celebrating": "assets/mascots/kai-celebrating.webp"
       }
     },
     {
@@ -18,9 +18,9 @@
       "name": "Ann",
       "design": "Matching balanced proportions, peach flower and botanical scarf",
       "assets": {
-        "welcoming": "assets/mascots/ann-welcoming.png",
-        "listening": "assets/mascots/ann-listening.png",
-        "celebrating": "assets/mascots/ann-celebrating.png"
+        "welcoming": "assets/mascots/ann-welcoming.webp",
+        "listening": "assets/mascots/ann-listening.webp",
+        "celebrating": "assets/mascots/ann-celebrating.webp"
       }
     }
   ]

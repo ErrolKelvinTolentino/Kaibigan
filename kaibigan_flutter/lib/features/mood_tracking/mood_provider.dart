@@ -145,13 +145,24 @@ class MoodProvider extends ChangeNotifier {
     }
   }
 
+  /// One-tap check-in from Home: records only the mood. Stress, energy,
+  /// sleep and anxiety stay unknown instead of being saved as a made-up 3.
+  Future<MoodLog?> logQuickMood(int score) => logMood(
+        score: score,
+        label: MoodLog.getMoodName(score),
+        stress: null,
+        energy: null,
+        sleep: null,
+        anxiety: null,
+      );
+
   Future<MoodLog?> logMood({
     required int score,
     required String label,
-    int stress = 3,
-    int energy = 3,
-    int sleep = 3,
-    int anxiety = 3,
+    int? stress = 3,
+    int? energy = 3,
+    int? sleep = 3,
+    int? anxiety = 3,
     String? note,
   }) async {
     if (score < 1 || score > 5 || label.trim().isEmpty) {

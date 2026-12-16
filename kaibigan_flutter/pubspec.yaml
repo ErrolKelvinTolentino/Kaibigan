@@ -35,6 +35,7 @@ dependencies:
   intl: ^0.20.2
   shared_preferences: ^2.3.2
   flutter_secure_storage: ^9.2.4
+  crypto: ^3.0.6
   url_launcher: ^6.3.1
 
   # Document Generation & Notifications
@@ -42,6 +43,8 @@ dependencies:
   printing: ^5.13.2
   flutter_local_notifications: ^18.0.1
   flutter_dotenv: ^6.0.1
+  flutter_timezone: ^5.1.1
+  timezone: ^0.10.1
 
 dev_dependencies:
   flutter_test:
@@ -79,8 +82,9 @@ flutter_native_splash:
 
 flutter:
   uses-material-design: true
+  # .env is never bundled: anything in an asset ships inside every build.
+  # Local values reach debug runs through tool/run_with_env.dart instead.
   assets:
-    - .env
     - assets/Kaibigan Logo.png
     - assets/mascots/
     - assets/feature icons/

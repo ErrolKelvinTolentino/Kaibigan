@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/widgets/cozy_feature_banner.dart';
 import '../../core/widgets/cozy_motion.dart';
+import '../../core/utils/language_helper.dart';
+import '../settings/user_provider.dart';
+import 'akbay_safety_sheet.dart';
 import 'comfort_provider.dart';
 
 class ComfortCornerScreen extends StatefulWidget {
@@ -54,20 +57,33 @@ class _ComfortCornerScreenState extends State<ComfortCornerScreen>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final comfort = context.watch<ComfortProvider>();
     final currentStep = comfort.groundingStepsData[comfort.groundingStep];
+    final language = context.watch<UserProvider?>()?.language ?? 'english';
+    String copy(String english, String filipino, [String? taglish]) =>
+        LanguageHelper.pick(language,
+            english: english, filipino: filipino, taglish: taglish);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Comfort Corner')),
+      appBar: AppBar(
+          title: Text(copy(
+              'Comfort Corner', 'Sulok ng Kapanatagan', 'Comfort Corner'))),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const CozyFeatureBanner(
-                eyebrow: 'A softer moment',
-                title: 'Come back to yourself',
-                subtitle:
-                    'Breathe, notice what is around you, and take only the next gentle step.',
+              _TalkToSomeoneCard(isDark: isDark, copy: copy),
+              const SizedBox(height: 22),
+              CozyFeatureBanner(
+                eyebrow: copy('A softer moment', 'Isang mas magaan na sandali',
+                    'A softer moment'),
+                title: copy('Come back to yourself', 'Bumalik sa sarili',
+                    'Come back to yourself'),
+                subtitle: copy(
+                  'Breathe, notice what is around you, and take only the next gentle step.',
+                  'Huminga, pansinin ang paligid, at gawin lang ang susunod na maliit na hakbang.',
+                  'Huminga, notice what is around you, at gawin lang ang next gentle step.',
+                ),
                 placeholderLabel: 'comfort-corner',
                 placeholderIcon: Icons.self_improvement_rounded,
                 accent: AppColors.honeyAmber,
@@ -516,14 +532,14 @@ class _QuoteCard extends StatelessWidget {
               children: [
                 Flexible(
                   child: Text(
-                quote,
-                maxLines: 4,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      height: 1.45,
-                    ),
-              ),
+                    quote,
+                    maxLines: 4,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          height: 1.45,
+                        ),
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -536,6 +552,66 @@ class _QuoteCard extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// First thing on the page: a real person is one tap away.
+class _TalkToSomeoneCard extends StatelessWidget {
+  const _TalkToSomeoneCard({required this.isDark, required this.copy});
+
+  final bool isDark;
+  final String Function(String english, String filipino, [String? taglish])
+      copy;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey('comfort-talk-to-someone'),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: AppColors.softRose.withValues(alpha: isDark ? 0.16 : 0.09),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+            color: AppColors.softRose.withValues(alpha: isDark ? 0.4 : 0.28)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            copy(
+                'Need to talk to someone now?',
+                'Kailangan mo ba ng makakausap ngayon?',
+                'Need mo ba ng makakausap ngayon?'),
+            style: Theme.of(context)
+                .textTheme
+                .titleMedium
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            copy(
+                'Free 24/7 hotlines and your trusted person.',
+                'Libreng 24/7 na hotline at ang taong pinagkakatiwalaan mo.',
+                'Free 24/7 hotlines at ang trusted person mo.'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            key: const ValueKey('comfort-open-akbay'),
+            onPressed: () => AkbaySafetySheet.show(context),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.roseStrong,
+              foregroundColor: Colors.white,
+              minimumSize: const Size(48, 44),
+            ),
+            icon: const Icon(Icons.call_rounded, size: 18),
+            label: Text(copy(
+                'Get help now', 'Humingi ng tulong ngayon', 'Get help now')),
           ),
         ],
       ),

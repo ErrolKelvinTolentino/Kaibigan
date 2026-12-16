@@ -48,7 +48,7 @@ void main() {
   });
 
   group('HomeStreakGreetingCard Widget', () {
-    testWidgets('renders greeting name, fire streak badge, and 7 day strip',
+    testWidgets('renders greeting name, days this week, and 7 day strip',
         (tester) async {
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
@@ -61,7 +61,6 @@ void main() {
               name: 'Errol',
               language: 'english',
               isDark: false,
-              streakCount: 5,
               activeDates: {today},
             ),
           ),
@@ -69,9 +68,9 @@ void main() {
       );
 
       expect(find.textContaining('Errol'), findsOneWidget);
-      expect(find.byKey(const ValueKey('home-streak-badge')), findsOneWidget);
-      expect(find.byIcon(Icons.local_fire_department_rounded), findsOneWidget);
-      expect(find.text('5 days'), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-week-presence')), findsOneWidget);
+      expect(find.byIcon(Icons.local_fire_department_rounded), findsNothing);
+      expect(find.text('1 day this week'), findsOneWidget);
 
       expect(find.byKey(const ValueKey('home-7-day-streak-row')), findsOneWidget);
       expect(find.text('M'), findsOneWidget);
@@ -89,7 +88,7 @@ void main() {
           title: 'Mood',
           subtitle: 'Daily check-in',
           accent: Colors.orange,
-          assetPath: 'assets/images/characters/routine_focus.png',
+          assetPath: 'assets/images/characters/routine_focus.webp',
           onTap: () => tapped = true,
           usageCount: 10,
         ),
@@ -98,7 +97,7 @@ void main() {
           title: 'Gratitude',
           subtitle: 'Plant a flower',
           accent: Colors.green,
-          assetPath: 'assets/images/characters/routine_focus.png',
+          assetPath: 'assets/images/characters/routine_focus.webp',
           onTap: () {},
           usageCount: 8,
         ),
@@ -107,7 +106,7 @@ void main() {
           title: 'AI Journal',
           subtitle: 'Reflect freely',
           accent: Colors.amber,
-          assetPath: 'assets/images/characters/routine_focus.png',
+          assetPath: 'assets/images/characters/routine_focus.webp',
           onTap: () {},
           usageCount: 5,
         ),
@@ -171,8 +170,19 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('home-greeting-streak-card')), findsOneWidget);
-      expect(find.byKey(const ValueKey('home-streak-badge')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-week-presence')), findsOneWidget);
       expect(find.byKey(const ValueKey('home-7-day-streak-row')), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('home-favorites-carousel')),
+        240,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const ValueKey('home-scroll-view')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('home-favorites-carousel')), findsOneWidget);
       expect(find.text('My Favorites'), findsOneWidget);
       expect(find.byType(BottomNavigationBar), findsNothing);

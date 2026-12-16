@@ -135,7 +135,7 @@ class _JournalListScreenState extends State<JournalListScreen> {
                   'Keep your AI conversations and daily reflections together.',
                   'Pagsamahin ang iyong AI journal at mga pagninilay.',
                 ),
-                assetPath: 'assets/feature icons/Journal.png',
+                assetPath: 'assets/feature icons/Journal.webp',
                 placeholderLabel: 'journal-landscape',
                 placeholderIcon: Icons.auto_stories_outlined,
                 imageAlignment: Alignment(0, -0.28),

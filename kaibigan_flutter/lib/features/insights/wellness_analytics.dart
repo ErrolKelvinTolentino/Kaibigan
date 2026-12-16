@@ -306,11 +306,12 @@ abstract final class WellnessAnalytics {
 
     for (final m in validMoods) {
       score('mood', m.createdAt, m.moodScore.toDouble());
-      if (m.stressLevel >= 1 && m.stressLevel <= 5) {
-        score('stress', m.createdAt, m.stressLevel.toDouble());
+      // A quick check-in leaves these unknown; skip them, never guess.
+      if (m.stressLevel case final stress? when stress >= 1 && stress <= 5) {
+        score('stress', m.createdAt, stress.toDouble());
       }
-      if (m.energyLevel >= 1 && m.energyLevel <= 5) {
-        score('energy', m.createdAt, m.energyLevel.toDouble());
+      if (m.energyLevel case final energy? when energy >= 1 && energy <= 5) {
+        score('energy', m.createdAt, energy.toDouble());
       }
     }
     // Latest sleep log per calendar day represents that night's entry. This

@@ -42,7 +42,7 @@ class AdaptiveSupportCard extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: '${copy.heading}. ${copy.title}. ${copy.description}',
+      label: '${copy.heading}. ${copy.title}. ${copy.why}',
       child: InkWell(
         key: const ValueKey('adaptive-support-card'),
         onTap: onTap,
@@ -177,8 +177,9 @@ class AdaptiveSupportCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      copy.description,
-                      maxLines: compact ? 2 : 1,
+                      copy.why,
+                      key: const ValueKey('adaptive-support-why'),
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: secondary,
@@ -237,6 +238,10 @@ class AdaptiveSupportCard extends StatelessWidget {
     );
   }
 
+  /// The one-line "why" shown under the suggestion.
+  static String whyLine(AdaptiveSupportReason reason, String language) =>
+      _AdaptiveSupportCopy.whyLine(reason, language);
+
   static bool _usesWritingAction(AdaptiveSupportKind kind) => switch (kind) {
         AdaptiveSupportKind.reflection ||
         AdaptiveSupportKind.gratitude ||
@@ -256,7 +261,12 @@ class AdaptiveSupportCard extends StatelessWidget {
   static String? _signalLabel(AdaptiveSupportRecommendation recommendation) {
     final source = recommendation.source;
     if (source == null) return null;
-    return 'Latest check-in  •  Mood ${source.moodScore}/5  •  Stress ${source.stressLevel}/5  •  Energy ${source.energyLevel}/5';
+    return [
+      'Latest check-in',
+      'Mood ${source.moodScore}/5',
+      if (source.stressLevel case final stress?) 'Stress $stress/5',
+      if (source.energyLevel case final energy?) 'Energy $energy/5',
+    ].join('  •  ');
   }
 
   static IconData _iconFor(AdaptiveSupportKind kind) => switch (kind) {
@@ -274,6 +284,9 @@ class _AdaptiveSupportCopy {
   final String heading;
   final String title;
   final String description;
+
+  /// One line on why this was suggested (E5-5).
+  final String why;
   final String action;
   final String privacy;
 
@@ -282,6 +295,7 @@ class _AdaptiveSupportCopy {
     required this.heading,
     required this.title,
     required this.description,
+    required this.why,
     required this.action,
     required this.privacy,
   });
@@ -412,9 +426,73 @@ class _AdaptiveSupportCopy {
       heading: common.heading,
       title: content.title,
       description: content.description,
+      why: whyLine(recommendation.reason, language),
       action: content.action,
       privacy: common.privacy,
     );
+  }
+
+  static String whyLine(AdaptiveSupportReason reason, String language) {
+    String pick(String english, String filipino, String taglish) =>
+        LanguageHelper.pick(language,
+            english: english, filipino: filipino, taglish: taglish);
+    return switch (reason) {
+      AdaptiveSupportReason.noRecentCheckIn => pick(
+          'Why: there’s no check-in from the last day and a half.',
+          'Bakit: walang check-in sa nakaraang isa’t kalahating araw.',
+          'Why: wala pang check-in in the last day and a half.',
+        ),
+      AdaptiveSupportReason.highStressAndAnxiety => pick(
+          'Why: your last check-in showed higher stress and anxiety.',
+          'Bakit: mataas ang stress at pagkabalisa sa huling check-in.',
+          'Why: mataas ang stress at anxiety sa last check-in mo.',
+        ),
+      AdaptiveSupportReason.highStress => pick(
+          'Why: your last check-in showed higher stress.',
+          'Bakit: mataas ang stress sa huling check-in.',
+          'Why: mataas ang stress sa last check-in mo.',
+        ),
+      AdaptiveSupportReason.highAnxiety => pick(
+          'Why: your last check-in showed higher anxiety.',
+          'Bakit: mataas ang pagkabalisa sa huling check-in.',
+          'Why: mataas ang anxiety sa last check-in mo.',
+        ),
+      AdaptiveSupportReason.lowEnergyAndSleep => pick(
+          'Why: energy and sleep were both lower in your last check-in.',
+          'Bakit: mababa ang lakas at tulog sa huling check-in.',
+          'Why: low ang energy at sleep sa last check-in mo.',
+        ),
+      AdaptiveSupportReason.lowEnergy => pick(
+          'Why: energy was lower in your last check-in.',
+          'Bakit: mababa ang lakas sa huling check-in.',
+          'Why: low ang energy sa last check-in mo.',
+        ),
+      AdaptiveSupportReason.poorSleep => pick(
+          'Why: sleep felt short in your last check-in.',
+          'Bakit: kulang ang tulog sa huling check-in.',
+          'Why: kulang ang sleep sa last check-in mo.',
+        ),
+      AdaptiveSupportReason.lowMood => pick(
+          'Why: your last mood felt lower.',
+          'Bakit: mababa ang huling mood mo.',
+          'Why: mas mababa ang last mood mo.',
+        ),
+      AdaptiveSupportReason.positiveMood => pick(
+          'Why: your last mood felt brighter.',
+          'Bakit: mas magaan ang huling mood mo.',
+          'Why: mas bright ang last mood mo.',
+        ),
+      AdaptiveSupportReason.readyToFocus => pick(
+          'Why: steady energy and manageable stress last time.',
+          'Bakit: matatag ang lakas at kaya ang stress noong huli.',
+          'Why: steady ang energy at manageable ang stress last time.',
+        ),
+      AdaptiveSupportReason.balancedPause => pick(
+          'Why: nothing needs fixing; a short pause is a kind reset.',
+          'Bakit: walang kailangang ayusin; maikling pahinga lang.',
+          'Why: walang kailangang ayusin; short pause lang as a reset.',
+        ),
+    };
   }
 
   static String _groundingDescription(

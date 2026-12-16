@@ -208,6 +208,8 @@ void main() {
           )
           .first,
     );
+    await tester.ensureVisible(find.byKey(const ValueKey('home-highlight-card')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('home-highlight-card')));
     await tester.pumpAndSettle();
     expect(find.byType(TodaysHighlightScreen), findsOneWidget);
@@ -249,7 +251,7 @@ void main() {
     expect(find.text('Today with Kai'), findsNothing);
     expect(find.byKey(const ValueKey('companion-loop-overview')), findsNothing);
     expect(find.byKey(const ValueKey('daily-path-details')), findsNothing);
-    expect(find.text('Today’s highlight'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
     expect(find.byType(ProgressiveRoutineRunner), findsNothing);
     expect(find.byKey(const ValueKey('home-settings-button')), findsOneWidget);
 
@@ -264,7 +266,7 @@ void main() {
     expect(find.byKey(const ValueKey('adaptive-support-card')), findsNothing);
 
     await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('wellness-activities-carousel')),
+      find.byKey(const ValueKey('home-favorites-carousel')),
       240,
       scrollable: find
           .descendant(
@@ -276,7 +278,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.byKey(const ValueKey('wellness-activities-carousel')),
+      find.byKey(const ValueKey('home-favorites-carousel')),
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('see-all-activities')), findsOneWidget);
@@ -334,7 +336,7 @@ void main() {
     expect(find.text('Kamusta, Errol', findRichText: true), findsNothing);
 
     await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('wellness-activities-carousel')),
+      find.byKey(const ValueKey('home-favorites-carousel')),
       240,
       scrollable: find
           .descendant(
@@ -345,7 +347,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Activities'), findsOneWidget);
+    expect(find.text('My Favorites'), findsOneWidget);
   });
 
   testWidgets('mood data does not replace the requested home hierarchy',
@@ -374,7 +376,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('adaptive-support-card')), findsNothing);
-    expect(find.text('Today’s highlight'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
     expect(find.text('Today with Kai'), findsNothing);
   });
   testWidgets('home does not surface a saved journal as a Kai workflow',
@@ -455,18 +457,15 @@ void main() {
       orderedBlocks,
       [
         'home-greeting-block',
-        'home-favorites-block',
-        'home-highlight-block',
-        'home-future-self-block',
-        'home-affirmation-block',
+        'home-today-block',
         'home-routine-block',
-        'home-activities-block',
+        'home-favorites-block',
         'home-learn-block',
       ],
     );
 
     await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('home-future-self-note')),
+      find.byKey(const ValueKey('home-today-moments')),
       220,
       scrollable: find
           .descendant(
@@ -477,13 +476,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.byKey(const ValueKey('home-future-self-note')),
+      find.byKey(const ValueKey('home-today-moments')),
       findsOneWidget,
     );
     expect(
         find.byKey(const ValueKey('today-affirmation-quote')), findsOneWidget);
-    expect(
-        find.byKey(const ValueKey('today-affirmation-action')), findsNothing);
     expect(find.text('A Future Letter has arrived'), findsOneWidget);
     expect(find.byType(BottomNavigationBar), findsNothing);
     expect(find.byType(NavigationBar), findsNothing);
@@ -535,7 +532,7 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('wellness-activities-carousel')),
+      find.byKey(const ValueKey('home-favorites-carousel')),
       500,
       scrollable: find
           .descendant(
@@ -547,7 +544,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.byKey(const ValueKey('wellness-activities-carousel')),
+      find.byKey(const ValueKey('home-favorites-carousel')),
       findsOneWidget,
     );
     await tester.scrollUntilVisible(

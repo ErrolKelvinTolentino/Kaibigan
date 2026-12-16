@@ -101,7 +101,7 @@ void main() {
                 key: ValueKey('preview'), child: HomeScreen()))));
     await tester.pumpAndSettle();
     await expectLater(find.byKey(const ValueKey('preview')),
-        matchesGoldenFile('../../output/mobile-home.png'));
+        matchesGoldenFile('../../output/mobile-home.webp'));
     await tester.scrollUntilVisible(
         find.byKey(const ValueKey('home-routine-card')), 400,
         scrollable: find
@@ -111,7 +111,7 @@ void main() {
             .first);
     await tester.pumpAndSettle();
     await expectLater(find.byKey(const ValueKey('preview')),
-        matchesGoldenFile('../../output/mobile-home-actions.png'));
+        matchesGoldenFile('../../output/mobile-home-actions.webp'));
     await tester.pumpWidget(ChangeNotifierProvider.value(
         value: user,
         child: MaterialApp(
@@ -122,7 +122,7 @@ void main() {
                     lesson: LearningCatalog.lessons.first)))));
     await tester.pumpAndSettle();
     await expectLater(find.byKey(const ValueKey('lesson-preview')),
-        matchesGoldenFile('../../output/mobile-lesson.png'));
+        matchesGoldenFile('../../output/mobile-lesson.webp'));
   });
   testWidgets('render weekly insights on a phone', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
@@ -157,7 +157,7 @@ void main() {
                         snapshot: snapshot, language: 'english'))))));
     await tester.pumpAndSettle();
     await expectLater(find.byKey(const ValueKey('preview')),
-        matchesGoldenFile('../../output/mobile-insights.png'));
+        matchesGoldenFile('../../output/mobile-insights.webp'));
   });
 
   testWidgets('render updated journal navigation and conversation practice',
@@ -190,16 +190,16 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
     await expectLater(find.byKey(const ValueKey('updated-preview')),
-        matchesGoldenFile('../../output/mobile-journal-updated.png'));
+        matchesGoldenFile('../../output/mobile-journal-updated.webp'));
     await tester.pumpWidget(app(const MainNavigationScreen()));
     await tester.pumpAndSettle();
     await expectLater(find.byKey(const ValueKey('updated-preview')),
-        matchesGoldenFile('../../output/mobile-navbar-updated.png'));
+        matchesGoldenFile('../../output/mobile-navbar-updated.webp'));
     await tester.pumpWidget(app(
         FriendSupportPracticeScreen(scenario: PracticeScenarios.all.first)));
     await tester.pumpAndSettle();
     await expectLater(find.byKey(const ValueKey('updated-preview')),
-        matchesGoldenFile('../../output/mobile-practice-updated.png'));
+        matchesGoldenFile('../../output/mobile-practice-updated.webp'));
     expect(tester.takeException(), isNull);
   });
 
@@ -237,7 +237,7 @@ void main() {
       await expectLater(
           find.byKey(const ValueKey('journal-thread-preview')),
           matchesGoldenFile(
-              '../../output/journal-conversation-$companion.png'));
+              '../../output/journal-conversation-$companion.webp'));
       expect(tester.takeException(), isNull);
     }
   });

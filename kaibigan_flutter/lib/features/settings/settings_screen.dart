@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../comfort_corner/support_entry.dart';
+import '../../core/services/app_lock_service.dart';
+import '../app_lock/app_lock_settings_screen.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/services/supabase_service.dart';
 import '../../core/theme/garden_appearance.dart';
@@ -20,6 +23,8 @@ import '../mood_tracking/mood_provider.dart';
 import '../future_letters/letters_provider.dart';
 import '../routines/routines_provider.dart';
 import '../routines/routine_management_screen.dart';
+import '../reminders/reminders_controller.dart';
+import '../reminders/reminders_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   /// Cloud sync is only meaningfully "on" when there is a backend *and* the
@@ -165,6 +170,49 @@ class SettingsScreen extends StatelessWidget {
 
             const SizedBox(height: 24),
 
+            // Support comes first so it is never more than a glance away.
+            Text(
+              copy('Support & safety', 'Suporta at kaligtasan'),
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: AppColors.honeyAmber,
+                letterSpacing: 0.5,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.darkCard : Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: isDark
+                      ? AppColors.darkCardBorder
+                      : Colors.black.withValues(alpha: 0.05),
+                ),
+              ),
+              child: KeyedSubtree(
+                key: const ValueKey('settings-need-support'),
+                child: _settingsTile(
+                  context: context,
+                  isDark: isDark,
+                  leading: const Icon(Icons.favorite_rounded,
+                      color: AppColors.roseStrong, size: 22),
+                  iconColor: AppColors.softRose,
+                  title:
+                      copy('Need support now?', 'Kailangan ng suporta ngayon?'),
+                  subtitle: copy(
+                    'Comfort Corner, 24/7 hotlines, and your trusted person',
+                    'Comfort Corner, 24/7 na hotline, at taong pinagkakatiwalaan mo',
+                  ),
+                  onTap: () => openSupportNow(context),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
             // Section 1: Preferences
             Text(
               copy('Preferences', 'Mga kagustuhan'),
@@ -210,14 +258,34 @@ class SettingsScreen extends StatelessWidget {
                           color: AppColors.sageGreen, size: 22),
                       iconColor: AppColors.sageGreen,
                       title: copy('Routine settings', 'Mga setting ng routine'),
-                      subtitle: copy('Activities, schedules, and reminders',
-                          'Mga gawain, iskedyul, at paalala'),
+                      subtitle: copy('Activities and schedules',
+                          'Mga gawain at iskedyul'),
                       onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
                               builder: (_) => const RoutineManagementScreen())),
                     ),
                   ),
+                  if (context.watch<RemindersController?>() != null) ...[
+                    const Divider(height: 1, indent: 72),
+                    KeyedSubtree(
+                      key: const ValueKey('settings-reminders'),
+                      child: _settingsTile(
+                        context: context,
+                        isDark: isDark,
+                        leading: const Icon(Icons.notifications_none_rounded,
+                            color: AppColors.honeyAmber, size: 22),
+                        iconColor: AppColors.honeyAmber,
+                        title: copy('Gentle reminders', 'Banayad na paalala'),
+                        subtitle: copy('Daily check-in, routines, quiet hours',
+                            'Check-in, routine, tahimik na oras'),
+                        onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const RemindersScreen())),
+                      ),
+                    ),
+                  ],
                   const Divider(height: 1, indent: 72),
                   _settingsTile(
                     context: context,
@@ -388,6 +456,33 @@ class SettingsScreen extends StatelessWidget {
               ),
               child: Column(
                 children: [
+                  if (context.watch<AppLockService?>() case final lock?) ...[
+                    KeyedSubtree(
+                      key: const ValueKey('settings-app-lock'),
+                      child: _settingsTile(
+                        context: context,
+                        isDark: isDark,
+                        leading: const Icon(Icons.lock_outline_rounded,
+                            color: AppColors.sageGreen, size: 22),
+                        iconColor: AppColors.sageGreen,
+                        title: copy('App lock', 'Lock ng app'),
+                        subtitle: copy(
+                          'Ask for a PIN when Kaibigan opens',
+                          'Humingi ng PIN tuwing bubuksan ang Kaibigan',
+                        ),
+                        value: lock.isEnabled
+                            ? copy('On', 'Naka-on')
+                            : copy('Off', 'Naka-off'),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const AppLockSettingsScreen(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Divider(height: 1, indent: 72),
+                  ],
                   _settingsTile(
                     context: context,
                     isDark: isDark,

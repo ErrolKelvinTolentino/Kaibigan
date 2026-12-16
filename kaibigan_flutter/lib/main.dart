@@ -28,6 +28,9 @@ import 'features/auth_onboarding/mascot_selection_screen.dart';
 import 'features/auth_onboarding/startup_destination.dart';
 import 'features/auth_onboarding/startup_home_screen.dart';
 import 'core/services/offline_mode.dart';
+import 'core/services/app_lock_service.dart';
+import 'features/app_lock/app_lock_gate.dart';
+import 'features/reminders/reminders_controller.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,6 +46,9 @@ class KaibiganBootstrap extends StatefulWidget {
 
 class _KaibiganBootstrapState extends State<KaibiganBootstrap> {
   bool _isReady = false;
+
+  /// Read before the app shows anything, so a locked journal never flashes.
+  final AppLockService _appLock = AppLockService();
 
   @override
   void initState() {
@@ -84,6 +90,8 @@ class _KaibiganBootstrapState extends State<KaibiganBootstrap> {
           'offline preference'),
       optional(NotificationService.init().timeout(const Duration(seconds: 3)),
           'notifications'),
+      optional(_appLock.load().timeout(const Duration(seconds: 6)), 'app lock')
+          .whenComplete(_appLock.giveUpLoading),
       // Read before any journal screen can open: the default is on, so a
       // user who turned it off must not have one request slip through.
       optional(
@@ -98,7 +106,7 @@ class _KaibiganBootstrapState extends State<KaibiganBootstrap> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isReady) return const KaibiganApp();
+    if (_isReady) return KaibiganApp(appLock: _appLock);
     return MaterialApp(
       title: 'Kaibigan',
       debugShowCheckedModeBanner: false,
@@ -190,7 +198,10 @@ class _AuthGateState extends State<AuthGate> {
 }
 
 class KaibiganApp extends StatefulWidget {
-  const KaibiganApp({super.key, this.soundController});
+  const KaibiganApp({super.key, this.soundController, this.appLock});
+
+  /// The PIN lock, already loaded. Null in tests that don't exercise it.
+  final AppLockService? appLock;
 
   /// Injected by tests so no audio device is touched.
   final UiSoundController? soundController;
@@ -220,6 +231,8 @@ class _KaibiganAppState extends State<KaibiganApp> {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        if (widget.appLock != null)
+          ChangeNotifierProvider<AppLockService>.value(value: widget.appLock!),
         ChangeNotifierProvider(create: (_) => UserProvider()),
         ChangeNotifierProvider(create: (_) => AffirmationsProvider()),
         ChangeNotifierProxyProvider<UserProvider, JournalProvider>(
@@ -263,6 +276,20 @@ class _KaibiganAppState extends State<KaibiganApp> {
             return value;
           },
         ),
+        // Keeps scheduled notifications in step with routine times,
+        // reminder choices and the app language.
+        ChangeNotifierProxyProvider2<UserProvider, RoutinesProvider,
+            RemindersController>(
+          create: (_) => RemindersController(),
+          update: (_, user, routines, controller) {
+            final value = controller ?? RemindersController();
+            value.attach(
+              routines: routines.allRoutines,
+              language: user.language,
+            );
+            return value;
+          },
+        ),
       ],
       child: Consumer<UserProvider>(
         builder: (context, userProvider, child) {
@@ -292,7 +319,7 @@ class _KaibiganAppState extends State<KaibiganApp> {
                   systemStatusBarContrastEnforced: false,
                   systemNavigationBarContrastEnforced: false,
                 ),
-                child: CozyAppFrame(child: child),
+                child: CozyAppFrame(child: AppLockGate(child: child)),
               );
             },
             theme: AppTheme.lightTheme,

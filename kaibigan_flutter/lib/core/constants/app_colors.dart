@@ -35,6 +35,8 @@ class AppColors {
 
   // Accent & Emotion Colors
   static const Color softRose = Color(0xFFE28490);
+  // AA-contrast rose for filled buttons with white text (support actions).
+  static const Color roseStrong = Color(0xFFB0475A);
   static const Color warmPeach = Color(0xFFF29E85);
   static const Color lavenderMist = Color(0xFFB5A4DB);
   static const Color periwinkle = Color(0xFF9EA9E2);

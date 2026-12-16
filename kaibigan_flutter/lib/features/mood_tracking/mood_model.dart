@@ -6,10 +6,12 @@ class MoodLog {
   final String id;
   final int moodScore; // 1 to 5
   final String moodLabel;
-  final int stressLevel; // 1 to 5
-  final int energyLevel; // 1 to 5
-  final int sleepQuality; // 1 to 5
-  final int anxietyLevel; // 1 to 5
+  // 1 to 5, or null when the person did not rate it (a quick check-in only
+  // records the mood). Unknown stays unknown: never read null as "3".
+  final int? stressLevel;
+  final int? energyLevel;
+  final int? sleepQuality;
+  final int? anxietyLevel;
   final String? note;
   final DateTime createdAt;
 
@@ -73,15 +75,28 @@ class MoodLog {
       id: map['id'] ?? '',
       moodScore: map['mood_score'] ?? 3,
       moodLabel: map['mood_label'] ?? 'Okay',
-      stressLevel: map['stress_level'] ?? 3,
-      energyLevel: map['energy_level'] ?? 3,
-      sleepQuality: map['sleep_quality'] ?? 3,
-      anxietyLevel: map['anxiety_level'] ?? 3,
+      stressLevel: _level(map['stress_level']),
+      energyLevel: _level(map['energy_level']),
+      sleepQuality: _level(map['sleep_quality']),
+      anxietyLevel: _level(map['anxiety_level']),
       note: map['note'],
       createdAt: map['created_at'] != null
           ? DateTime.parse(map['created_at']).toLocal()
           : DateTime.now(),
     );
+  }
+
+  /// True when only the mood itself was recorded (a one-tap check-in).
+  bool get isMoodOnly =>
+      stressLevel == null &&
+      energyLevel == null &&
+      sleepQuality == null &&
+      anxietyLevel == null;
+
+  static int? _level(Object? value) {
+    final number = value is num ? value.toInt() : int.tryParse('$value');
+    if (number == null || number < 1 || number > 5) return null;
+    return number;
   }
 
   static Color getMoodColor(int score) {
@@ -137,16 +152,16 @@ class MoodLog {
   static String getMoodAssetPath(int score) {
     switch (score) {
       case 1:
-        return 'assets/mood tracker/Very Sad.png';
+        return 'assets/mood tracker/Very Sad.webp';
       case 2:
-        return 'assets/mood tracker/Sad.png';
+        return 'assets/mood tracker/Sad.webp';
       case 3:
-        return 'assets/mood tracker/OK.png';
+        return 'assets/mood tracker/OK.webp';
       case 4:
-        return 'assets/mood tracker/Good.png';
+        return 'assets/mood tracker/Good.webp';
       case 5:
       default:
-        return 'assets/mood tracker/Very Good.png';
+        return 'assets/mood tracker/Very Good.webp';
     }
   }
 }
@@ -155,16 +170,16 @@ class SleepAssetHelper {
   static String getSleepAssetPath(int quality) {
     switch (quality) {
       case 1:
-        return 'assets/sleep log/Deprived.png';
+        return 'assets/sleep log/Deprived.webp';
       case 2:
-        return 'assets/sleep log/Bad.png';
+        return 'assets/sleep log/Bad.webp';
       case 3:
-        return 'assets/sleep log/Okay.png';
+        return 'assets/sleep log/Okay.webp';
       case 4:
-        return 'assets/sleep log/Great.png';
+        return 'assets/sleep log/Great.webp';
       case 5:
       default:
-        return 'assets/sleep log/Energized.png';
+        return 'assets/sleep log/Energized.webp';
     }
   }
 
@@ -187,30 +202,30 @@ class SleepAssetHelper {
 
 class FeatureIconHelper {
   static const String affirmations =
-      'assets/feature icons/Affirmations.png';
-  static const String breathing = 'assets/feature icons/Breathing.png';
+      'assets/feature icons/Affirmations.webp';
+  static const String breathing = 'assets/feature icons/Breathing.webp';
   static const String dailyReflection =
-      'assets/feature icons/Daily Reflection.png';
-  static const String entries = 'assets/feature icons/Entries.png';
+      'assets/feature icons/Daily Reflection.webp';
+  static const String entries = 'assets/feature icons/Entries.webp';
   static const String gratitudeGarden =
-      'assets/feature icons/Gratitude Garden.png';
+      'assets/feature icons/Gratitude Garden.webp';
   static const String grounding =
-      'assets/feature icons/5-4-3-2-1 Grounding.png';
-  static const String journal = 'assets/feature icons/Journal.png';
-  static const String learn = 'assets/feature icons/Learn.png';
+      'assets/feature icons/5-4-3-2-1 Grounding.webp';
+  static const String journal = 'assets/feature icons/Journal.webp';
+  static const String learn = 'assets/feature icons/Learn.webp';
   static const String midDayRoutine =
-      'assets/feature icons/Mid-day routine.png';
-  static const String moodTracker = 'assets/feature icons/Mood Tracker.png';
+      'assets/feature icons/Mid-day routine.webp';
+  static const String moodTracker = 'assets/feature icons/Mood Tracker.webp';
   static const String morningRoutine =
-      'assets/feature icons/Morning Routine.png';
-  static const String nightRoutine = 'assets/feature icons/Night Routine.png';
-  static const String routines = 'assets/feature icons/Routines.png';
-  static const String sleepLog = 'assets/feature icons/Sleep log.png';
-  static const String todaysFocus = 'assets/feature icons/Today\'s Focus.png';
+      'assets/feature icons/Morning Routine.webp';
+  static const String nightRoutine = 'assets/feature icons/Night Routine.webp';
+  static const String routines = 'assets/feature icons/Routines.webp';
+  static const String sleepLog = 'assets/feature icons/Sleep log.webp';
+  static const String todaysFocus = 'assets/feature icons/Today\'s Focus.webp';
   static const String todaysHighlight =
-      'assets/feature icons/Today\'s Higlight.png';
+      'assets/feature icons/Today\'s Higlight.webp';
   static const String weeklyInsights =
-      'assets/feature icons/Weekly Insights.png';
+      'assets/feature icons/Weekly Insights.webp';
 }
 
 enum EmotionalWeatherType {

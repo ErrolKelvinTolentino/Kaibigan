@@ -16,6 +16,25 @@ const flutterEnvironmentKeys = <String>{
 };
 
 const runnerEnvironmentKeys = <String>{'FLUTTER_DEVICE'};
+
+/// Provider secrets. Never compiled into a release or profile build, where
+/// anyone with the app could pull them out.
+const directAiKeys = <String>{'GEMINI_API_KEY', 'GROQ_API_KEY'};
+
+bool isReleaseLikeRun(Iterable<String> arguments) =>
+    arguments.contains('--release') || arguments.contains('--profile');
+
+/// Drops [directAiKeys] when the run is a release or profile build.
+Map<String, String> withoutSecretsForRelease(
+  Map<String, String> values,
+  Iterable<String> arguments,
+) {
+  if (!isReleaseLikeRun(arguments)) return values;
+  return {
+    for (final entry in values.entries)
+      if (!directAiKeys.contains(entry.key)) entry.key: entry.value,
+  };
+}
 const defaultFlutterDevice = 'chrome';
 
 Map<String, String> parseDotEnv(String source) {
@@ -141,7 +160,14 @@ Future<void> main(List<String> arguments) async {
   }
 
   final allValues = parseDotEnv(await envFile.readAsString());
-  final flutterValues = flutterEnvironment(allValues);
+  final unfiltered = flutterEnvironment(allValues);
+  final flutterValues = withoutSecretsForRelease(unfiltered, arguments);
+  if (flutterValues.length != unfiltered.length) {
+    stdout.writeln(
+      'Release/profile run: AI provider keys are left out. The app will use '
+      'the kaibigan-ai Edge Function.',
+    );
+  }
   final ignoredKeys = allValues.keys
       .where((key) =>
           !flutterEnvironmentKeys.contains(key) &&
