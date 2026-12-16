@@ -13,14 +13,14 @@ Update the checkbox and the progress line in the same PR that ships a story.
 | E1 Help is always one tap away | P0 | 5 / 5 ✅ |
 | E2 Light and fast | P0 | 4 / 4 ✅ |
 | E3 Safe to ship (keys, lock, errors) | P0 | 5 / 6 |
-| E4 Reminders that actually remind | P1 | 0 / 4 |
-| E5 A calmer Home | P1 | 0 / 5 |
+| E4 Reminders that actually remind | P1 | 4 / 4 ✅ |
+| E5 A calmer Home | P1 | 5 / 5 ✅ |
 | E6 First run that feels like Kai | P1 | 0 / 5 |
 | E7 Honest check-ins | P1 | 0 / 3 |
 | E8 Empty states that guide | P2 | 0 / 3 |
 | E9 Find everything | P2 | 0 / 3 |
 | E10 Accessible and bilingual | P2 | 0 / 4 |
-| **Total** | | **14 / 42** |
+| **Total** | | **23 / 42** |
 
 Release-only chores (deploy Edge Functions, keystore, privacy policy) stay on the
 [roadmap](../10-project/roadmap.md).
@@ -65,20 +65,28 @@ Release-only chores (deploy Edge Functions, keystore, privacy policy) stay on th
 ## E4 Reminders that actually remind (P1)
 *As a user who set a reminder time, I get a gentle nudge at that time.*
 
-- [ ] **E4-1** As a user, routine reminder times schedule real local notifications (Android + iOS), and changing or disabling them updates the schedule.
-- [ ] **E4-2** As a user, I'm asked for notification permission at the moment I turn a reminder on, with a short why.
-- [ ] **E4-3** As a user, I can set an optional daily check-in reminder and quiet hours in Settings.
-- [ ] **E4-4** As a user, reminder copy is kind and never guilt-trips ("A small pause is here if you want it").
+- [x] **E4-1** As a user, routine reminder times schedule real local notifications (Android + iOS), and changing or disabling them updates the schedule.
+  - AC: daily local notifications at each routine's own time; a time change, turning the routine off or switching language reschedules (only when the plan really changed). Survives reboot (Android boot receiver). See [ADR 0009](../40-decisions/0009-reminders-opt-in-local-inexact.md).
+- [x] **E4-2** As a user, I'm asked for notification permission at the moment I turn a reminder on, with a short why.
+  - AC: a bottom sheet explains first; "Not now" or a denial leaves the switch off and says where to turn notifications on.
+- [x] **E4-3** As a user, I can set an optional daily check-in reminder and quiet hours in Settings.
+  - AC: Settings → Gentle reminders (check-in, each routine, quiet hours). Routine settings also has a "Remind me at this time" switch. Web shows that reminders ring on the phone app.
+- [x] **E4-4** As a user, reminder copy is kind and never guilt-trips ("A small pause is here if you want it").
+  - AC: bilingual; a test checks no reminder says streak, missed, or "don't forget".
 
 ## E5 A calmer Home (P1)
 *As someone opening the app on a low day, I see one clear next step, not nine sections.*
 
-- [ ] **E5-1** As a user, the top of Home has a one-tap mood check-in (the five bees) that saves without leaving Home.
-- [ ] **E5-2** As a user, Home shows at most five sections: greeting + check-in, today's suggestion, routine, favorites, learn.
-  - AC: Favorites and Activities carousels merged; affirmation and highlight folded into "Today".
-- [ ] **E5-3** As a user, the streak is shown as "days you showed up this week", with no fire and no "0 days" for new users.
-- [ ] **E5-4** As a user, the greeting uses my name (or asks for it once) instead of "Friend".
-- [ ] **E5-5** As a user, the adaptive support card explains in one line why it's suggested.
+- [x] **E5-1** As a user, the top of Home has a one-tap mood check-in (the five bees) that saves without leaving Home.
+  - AC: saves the mood only, other levels unknown ([ADR 0008](../40-decisions/0008-quick-check-in-leaves-levels-unknown.md)); Struggling/Low brings the E1 support card; "More detail" opens the full check-in.
+- [x] **E5-2** As a user, Home shows at most five sections: greeting + check-in, today's suggestion, routine, favorites, learn.
+  - AC: Favorites and Activities carousels merged; affirmation and highlight folded into "Today". Shipped order: greeting + bees, Today (suggestion, affirmation/letters, highlight), routine (+ weekly look-back), favorites ("See all" opens every activity), learn.
+- [x] **E5-3** As a user, the streak is shown as "days you showed up this week", with no fire and no "0 days" for new users.
+  - AC: a quiet week reads "A fresh week".
+- [x] **E5-4** As a user, the greeting uses my name (or asks for it once) instead of "Friend".
+  - AC: "Hi there" plus "What should Kai call you?"; closing the dialog hides the prompt for good.
+- [x] **E5-5** As a user, the adaptive support card explains in one line why it's suggested.
+  - AC: the suggestion card is back in "Today" (hidden when there's no recent check-in, since the bees cover that) with a "Why: …" line.
 
 ## E6 First run that feels like Kai (P1)
 *As a new user, meeting Kai or Ann is the most delightful part of setup.*

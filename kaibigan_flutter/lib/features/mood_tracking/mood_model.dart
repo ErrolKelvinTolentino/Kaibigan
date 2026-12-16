@@ -6,10 +6,12 @@ class MoodLog {
   final String id;
   final int moodScore; // 1 to 5
   final String moodLabel;
-  final int stressLevel; // 1 to 5
-  final int energyLevel; // 1 to 5
-  final int sleepQuality; // 1 to 5
-  final int anxietyLevel; // 1 to 5
+  // 1 to 5, or null when the person did not rate it (a quick check-in only
+  // records the mood). Unknown stays unknown: never read null as "3".
+  final int? stressLevel;
+  final int? energyLevel;
+  final int? sleepQuality;
+  final int? anxietyLevel;
   final String? note;
   final DateTime createdAt;
 
@@ -73,15 +75,28 @@ class MoodLog {
       id: map['id'] ?? '',
       moodScore: map['mood_score'] ?? 3,
       moodLabel: map['mood_label'] ?? 'Okay',
-      stressLevel: map['stress_level'] ?? 3,
-      energyLevel: map['energy_level'] ?? 3,
-      sleepQuality: map['sleep_quality'] ?? 3,
-      anxietyLevel: map['anxiety_level'] ?? 3,
+      stressLevel: _level(map['stress_level']),
+      energyLevel: _level(map['energy_level']),
+      sleepQuality: _level(map['sleep_quality']),
+      anxietyLevel: _level(map['anxiety_level']),
       note: map['note'],
       createdAt: map['created_at'] != null
           ? DateTime.parse(map['created_at']).toLocal()
           : DateTime.now(),
     );
+  }
+
+  /// True when only the mood itself was recorded (a one-tap check-in).
+  bool get isMoodOnly =>
+      stressLevel == null &&
+      energyLevel == null &&
+      sleepQuality == null &&
+      anxietyLevel == null;
+
+  static int? _level(Object? value) {
+    final number = value is num ? value.toInt() : int.tryParse('$value');
+    if (number == null || number < 1 || number > 5) return null;
+    return number;
   }
 
   static Color getMoodColor(int score) {

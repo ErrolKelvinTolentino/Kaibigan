@@ -838,27 +838,29 @@ class _MoodEntryBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _Eyebrow('CHECK-IN DETAILS', palette.accent),
-        const SizedBox(height: 12),
-        GridView.count(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisCount: 2,
-          childAspectRatio: 1.55,
-          crossAxisSpacing: 10,
-          mainAxisSpacing: 10,
-          children: [
-            _MetricCard('Stress', log.stressLevel, Icons.bolt_outlined,
-                AppColors.softRose, palette.surface, isDark),
-            _MetricCard('Energy', log.energyLevel, Icons.battery_charging_full,
-                AppColors.honeyAmber, palette.surface, isDark),
-            _MetricCard('Sleep', log.sleepQuality, Icons.bedtime_outlined,
-                AppColors.skyBlue, palette.surface, isDark),
-            _MetricCard('Anxiety', log.anxietyLevel, Icons.waves_rounded,
-                AppColors.lavenderMist, palette.surface, isDark),
-          ],
-        ),
-        const SizedBox(height: 20),
+        if (!log.isMoodOnly) ...[
+          _Eyebrow('CHECK-IN DETAILS', palette.accent),
+          const SizedBox(height: 12),
+          GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 2,
+            childAspectRatio: 1.55,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+            children: [
+              _MetricCard('Stress', log.stressLevel, Icons.bolt_outlined,
+                  AppColors.softRose, palette.surface, isDark),
+              _MetricCard('Energy', log.energyLevel, Icons.battery_charging_full,
+                  AppColors.honeyAmber, palette.surface, isDark),
+              _MetricCard('Sleep', log.sleepQuality, Icons.bedtime_outlined,
+                  AppColors.skyBlue, palette.surface, isDark),
+              _MetricCard('Anxiety', log.anxietyLevel, Icons.waves_rounded,
+                  AppColors.lavenderMist, palette.surface, isDark),
+            ],
+          ),
+          const SizedBox(height: 20),
+        ],
         _Eyebrow('WHAT YOU NOTED', palette.accent),
         const SizedBox(height: 10),
         Container(
@@ -1160,7 +1162,7 @@ class _MetricCard extends StatelessWidget {
   );
 
   final String label;
-  final int value;
+  final int? value;
   final IconData icon;
   final Color color;
   final Color surface;
@@ -1192,7 +1194,7 @@ class _MetricCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '$value / 5',
+                  value == null ? 'Not rated' : '$value / 5',
                   style: TextStyle(
                     color: isDark
                         ? AppColors.textPrimaryDark

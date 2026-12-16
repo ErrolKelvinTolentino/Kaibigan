@@ -30,6 +30,7 @@ import 'features/auth_onboarding/startup_home_screen.dart';
 import 'core/services/offline_mode.dart';
 import 'core/services/app_lock_service.dart';
 import 'features/app_lock/app_lock_gate.dart';
+import 'features/reminders/reminders_controller.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -272,6 +273,20 @@ class _KaibiganAppState extends State<KaibiganApp> {
           update: (_, __, provider) {
             final value = provider ?? RoutinesProvider();
             value.syncForCurrentUser();
+            return value;
+          },
+        ),
+        // Keeps scheduled notifications in step with routine times,
+        // reminder choices and the app language.
+        ChangeNotifierProxyProvider2<UserProvider, RoutinesProvider,
+            RemindersController>(
+          create: (_) => RemindersController(),
+          update: (_, user, routines, controller) {
+            final value = controller ?? RemindersController();
+            value.attach(
+              routines: routines.allRoutines,
+              language: user.language,
+            );
             return value;
           },
         ),

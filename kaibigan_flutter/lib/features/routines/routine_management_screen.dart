@@ -18,6 +18,7 @@ import 'screens/mindfulness_meditation_screen.dart';
 import 'screens/night_highlight_screen.dart';
 import 'screens/night_mood_screen.dart';
 import 'screens/gratitude_planting_screen.dart';
+import '../reminders/reminders_screen.dart';
 
 class RoutineManagementScreen extends StatefulWidget {
   final int initialIndex;
@@ -383,6 +384,7 @@ class _RoutineManagementScreenState extends State<RoutineManagementScreen>
                     ],
                   ),
                 ),
+                RoutineReminderSwitch(routine: routine),
               ],
             ),
           ),

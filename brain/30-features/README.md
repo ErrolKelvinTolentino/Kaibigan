@@ -7,9 +7,10 @@ Code paths are under `kaibigan_flutter/lib/features/`; tests under `kaibigan_flu
 | Feature | What it does | Code | Key tests | Data |
 | --- | --- | --- | --- | --- |
 | Onboarding & auth | Kai intro demo, login/register, password reset, Google OAuth (flagged), companion + language pick, tutorial | `auth_onboarding/` | `startup_routing`, `startup_pages`, `auth_screen`, `app_tutorial_onboarding` | `profiles` |
-| Home | Streak greeting, favorites carousel, adaptive support card, emotional weather, today's moments | `home/` | `home_screen`, `home_streak_and_favorites`, `adaptive_support_recommendation` | `user_activity_stats` |
+| Home | Five sections: greeting with "days this week" and one-tap bee check-in, Today (suggestion with a why line, affirmation/letters, highlight), routine + weekly look-back, favorites, learn. Asks for a name once | `home/` | `home_screen`, `home_streak_and_favorites`, `home_calm`, `adaptive_support_recommendation` | `user_activity_stats`, `mood_logs` |
 | Journal + AI | Rich journal editor, companion replies, conversation turns, reply starters, saved look-back insights, PDF export | `journaling/` | `ai_journal_experience`, `journal_*`, `pdf_export_flow` | `journal_entries` |
-| Mood tracking | Mood, stress, energy, sleep quality, anxiety check-ins | `mood_tracking/` | `mood_checkin_reflection_emotions` | `mood_logs` |
+| Mood tracking | Mood, stress, energy, sleep quality, anxiety check-ins; quick check-ins from Home save the mood only (levels unknown) | `mood_tracking/` | `mood_checkin_reflection_emotions`, `home_calm` | `mood_logs` |
+| Gentle reminders | Opt-in daily check-in and per-routine local notifications, quiet hours, permission asked at turn-on | `reminders/` | `reminders` | device only, per identity |
 | Routines | Morning/midday/night flows, custom routines, auto-offer once per period, progressive runner | `routines/` | `routines_functionality`, `progressive_routine_runner`, `routine_*` | `routine_logs` (+ local config) |
 | Sleep | Sleep log flow, tracker, analytics, energy curve, sleep debt | `routines/screens/sleep_*` | `sleep_*` | `routine_logs` |
 | Breathing & grounding | Guided breathing, grounding session, mindfulness | `routines/screens/` | `grounding_breathing_features` | `routine_logs` |

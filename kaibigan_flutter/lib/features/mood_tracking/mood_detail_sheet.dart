@@ -79,10 +79,16 @@ class MoodDetailSheet {
                 runSpacing: 6,
                 alignment: WrapAlignment.center,
                 children: [
-                  _metricPill('Stress: ${log.stressLevel}/5', palette, isDark),
-                  _metricPill('Energy: ${log.energyLevel}/5', palette, isDark),
-                  _metricPill('Sleep: ${log.sleepQuality}/5', palette, isDark),
-                  _metricPill('Anxiety: ${log.anxietyLevel}/5', palette, isDark),
+                  if (log.isMoodOnly)
+                    _metricPill('Quick check-in', palette, isDark),
+                  if (log.stressLevel case final v?)
+                    _metricPill('Stress: $v/5', palette, isDark),
+                  if (log.energyLevel case final v?)
+                    _metricPill('Energy: $v/5', palette, isDark),
+                  if (log.sleepQuality case final v?)
+                    _metricPill('Sleep: $v/5', palette, isDark),
+                  if (log.anxietyLevel case final v?)
+                    _metricPill('Anxiety: $v/5', palette, isDark),
                 ],
               ),
               if (log.note != null && log.note!.isNotEmpty) ...[

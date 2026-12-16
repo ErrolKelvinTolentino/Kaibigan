@@ -58,8 +58,8 @@ class AdaptiveSupportEngine {
       );
     }
 
-    final highStress = latest.stressLevel >= 4;
-    final highAnxiety = latest.anxietyLevel >= 4;
+    final highStress = _atLeast(latest.stressLevel, 4);
+    final highAnxiety = _atLeast(latest.anxietyLevel, 4);
     if (highStress || highAnxiety) {
       return _adjustForFeedback(
         AdaptiveSupportRecommendation(
@@ -76,8 +76,8 @@ class AdaptiveSupportEngine {
       );
     }
 
-    final lowEnergy = latest.energyLevel <= 2;
-    final poorSleep = latest.sleepQuality <= 2;
+    final lowEnergy = _atMost(latest.energyLevel, 2);
+    final poorSleep = _atMost(latest.sleepQuality, 2);
     if (lowEnergy || poorSleep) {
       return _adjustForFeedback(
         AdaptiveSupportRecommendation(
@@ -118,7 +118,7 @@ class AdaptiveSupportEngine {
       );
     }
 
-    if (latest.energyLevel >= 4 && latest.stressLevel <= 3) {
+    if (_atLeast(latest.energyLevel, 4) && _atMost(latest.stressLevel, 3)) {
       return _adjustForFeedback(
         AdaptiveSupportRecommendation(
           kind: AdaptiveSupportKind.focus,
@@ -211,6 +211,11 @@ class AdaptiveSupportEngine {
     }
     return latest?.helpfulness == ActivityHelpfulness.notHelpful;
   }
+
+  // A quick check-in leaves stress, energy, sleep and anxiety unknown.
+  // Unknown never counts as high or low.
+  static bool _atLeast(int? value, int bound) => value != null && value >= bound;
+  static bool _atMost(int? value, int bound) => value != null && value <= bound;
 
   static MoodLog? _latest(Iterable<MoodLog> logs) {
     MoodLog? latest;

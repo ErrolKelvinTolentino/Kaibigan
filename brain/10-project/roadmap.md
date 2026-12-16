@@ -11,7 +11,7 @@ From the release checklist in `kaibigan_flutter/README.md`:
 - [ ] Rotate any demo Gemini/Groq keys that were compiled into demo builds
 
 ## Next
-- Work the P0 epics in the [backlog](../60-backlog/epics.md): help one tap away (E1), light and fast (E2), safe to ship (E3).
+- P0 epics E1–E3 and P1 epics E4–E5 are done (23 / 42 stories). Next in the [backlog](../60-backlog/epics.md): E3-6 biometrics, E6 first run, E7 honest check-ins.
 - Ideas get promoted here from the [inbox](../00-inbox/inbox.md).
 
 ## Later / maybe

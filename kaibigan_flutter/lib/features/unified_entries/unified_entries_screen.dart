@@ -94,7 +94,12 @@ class _UnifiedEntriesScreenState extends State<UnifiedEntriesScreen> {
         content: m.note?.isNotEmpty == true
             ? m.note!
             : 'Logged mood score of ${m.moodScore}/5 with Kai & Ann.',
-        subtitle: 'Energy: ${m.energyLevel}/5 • Stress: ${m.stressLevel}/5',
+        subtitle: m.isMoodOnly
+            ? 'Quick check-in'
+            : [
+                if (m.energyLevel != null) 'Energy: ${m.energyLevel}/5',
+                if (m.stressLevel != null) 'Stress: ${m.stressLevel}/5',
+              ].join(' • '),
         category: EntryCategory.mood,
         categoryTag: 'Mood Tracker',
         categoryColor: MoodLog.getMoodColor(m.moodScore),
@@ -491,10 +496,10 @@ class _UnifiedEntriesScreenState extends State<UnifiedEntriesScreen> {
                 spacing: 6,
                 runSpacing: 4,
                 children: [
-                  _chip('Stress ${(item.rawData as MoodLog).stressLevel}/5',
-                      isDark),
-                  _chip('Energy ${(item.rawData as MoodLog).energyLevel}/5',
-                      isDark),
+                  if ((item.rawData as MoodLog).stressLevel case final stress?)
+                    _chip('Stress $stress/5', isDark),
+                  if ((item.rawData as MoodLog).energyLevel case final energy?)
+                    _chip('Energy $energy/5', isDark),
                 ],
               ),
             ] else if (item.rawData is GratitudeEntry) ...[

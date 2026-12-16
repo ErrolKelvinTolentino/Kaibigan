@@ -13,3 +13,5 @@ them; write a new one that supersedes it.
 | [0005](0005-lean-schema.md) | Schema follows real persistence paths; unused tables removed | Accepted |
 | [0006](0006-no-practice-transcripts.md) | Practice transcripts and AI responses aren't stored | Accepted |
 | [0007](0007-app-lock-pin-on-device.md) | App lock is a PIN on the device; forgetting it without an account erases local data | Accepted |
+| [0008](0008-quick-check-in-leaves-levels-unknown.md) | A one-tap check-in saves only the mood; stress, energy, sleep, anxiety stay unknown | Accepted |
+| [0009](0009-reminders-opt-in-local-inexact.md) | Reminders are opt-in, local to the phone, and inexact; quiet hours win | Accepted |

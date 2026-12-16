@@ -23,6 +23,8 @@ import '../mood_tracking/mood_provider.dart';
 import '../future_letters/letters_provider.dart';
 import '../routines/routines_provider.dart';
 import '../routines/routine_management_screen.dart';
+import '../reminders/reminders_controller.dart';
+import '../reminders/reminders_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   /// Cloud sync is only meaningfully "on" when there is a backend *and* the
@@ -256,14 +258,34 @@ class SettingsScreen extends StatelessWidget {
                           color: AppColors.sageGreen, size: 22),
                       iconColor: AppColors.sageGreen,
                       title: copy('Routine settings', 'Mga setting ng routine'),
-                      subtitle: copy('Activities, schedules, and reminders',
-                          'Mga gawain, iskedyul, at paalala'),
+                      subtitle: copy('Activities and schedules',
+                          'Mga gawain at iskedyul'),
                       onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
                               builder: (_) => const RoutineManagementScreen())),
                     ),
                   ),
+                  if (context.watch<RemindersController?>() != null) ...[
+                    const Divider(height: 1, indent: 72),
+                    KeyedSubtree(
+                      key: const ValueKey('settings-reminders'),
+                      child: _settingsTile(
+                        context: context,
+                        isDark: isDark,
+                        leading: const Icon(Icons.notifications_none_rounded,
+                            color: AppColors.honeyAmber, size: 22),
+                        iconColor: AppColors.honeyAmber,
+                        title: copy('Gentle reminders', 'Banayad na paalala'),
+                        subtitle: copy('Daily check-in, routines, quiet hours',
+                            'Check-in, routine, tahimik na oras'),
+                        onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const RemindersScreen())),
+                      ),
+                    ),
+                  ],
                   const Divider(height: 1, indent: 72),
                   _settingsTile(
                     context: context,
